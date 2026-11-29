@@ -1,7 +1,7 @@
 // View: Historik – månadskalender färgad efter följsamhet (vanor, som i follow-diet-tracker), streaks, träning och kcal som stöd.
 import { periodEnergy, weekStart, addDays, dateKey, parseKey, sumN, habitDay } from '../store.js';
 import { energyStats, kcalDayLine, weekTable, sameDay } from './trend.js';
-import { kcalWeightChart, goalRow } from './week.js';
+import { kcalWeightChart, goalRow, avgRow } from './week.js';
 import { today, S, el, svg, stepper, stat, kcal, pct, shortDate, arrange, wOut, wUnit, dOut, dUnit, dayLetters, reasonName, isCardio } from '../ui.js';
 // (dateKey/parseKey används även av monthWeight)
 
@@ -48,6 +48,7 @@ function monthWeight(extra = null) {
     // Veckomålet: takten räknas per vecka över avståndet mellan de två vägningarna.
     d == null ? null : ((days) => { const ref = `mot ${kg1(md.b)} ${wUnit()} ${shortDate(md.bk)}`;
       return (days >= 3 ? goalRow(d / days * 7, ref + ' · ') : null) || el('p', { class: 'w-sub', text: ref }); })(md.days),
+    avgRow(cur.map(W), prev.map(W), 'Månadssnitt', 'förra månaden'),
     extra);
 }
 

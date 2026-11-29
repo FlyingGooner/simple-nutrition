@@ -332,7 +332,10 @@ I18N.add({
   'restaurang/snabbmat · uppskattning': 'restaurant/fast food · estimate', 'Korv med bröd': 'Hot dog', 'varmkorv med bröd och ketchup/senap · uppskattning': 'hot dog with bun and ketchup/mustard · estimate',
   'Sushi': 'Sushi', '1 bit nigiri eller maki · uppskattning': '1 piece of nigiri or maki · estimate',
 }, [
-  [/^Skriv vikten i (\S+), t\.ex\. (\S+)\.$/, 'Enter the weight in $1, e.g. $2.'], [/^Öppna (\d.*)$/, 'Open $1'],
+  [/^(Veckosnitt|Månadssnitt) (.+) · $/, (g) => `${g[1] === 'Veckosnitt' ? 'Week average' : 'Month average'} ${g[2]} · `],   // 2026-11-29
+  [/^(.+) mot (förra veckan|förra månaden)$/, (g) => `${g[1]} vs ${g[2] === 'förra veckan' ? 'last week' : 'last month'}`],
+  [/^ · (\d+) av (\d+) dagar lägre$/, ' · $1 of $2 days lower'],
+    [/^Skriv vikten i (\S+), t\.ex\. (\S+)\.$/, 'Enter the weight in $1, e.g. $2.'], [/^Öppna (\d.*)$/, 'Open $1'],
   [/^Hel sats, (\d+) portioner(?:, färdig vikt (.+) g)?$/, (g) => `Whole batch, ${g[1]} portions` + (g[2] ? `, cooked weight ${g[2]} g` : '')],   // 2026-11-23
   [/^Målvikt \((kg|lb), valfritt\)$/, (g) => `Goal weight (${g[1]}, optional)`],   // 2026-11-27: före kommamönstret
   [/^(Flytta upp|Flytta ner|Dölj|Visa) (.+)$/, (g, tr) => { const b = tr(g[2]); return /[åäöÅÄÖ]/.test(b) ? null : `${{ 'Flytta upp': 'Move up', 'Flytta ner': 'Move down', 'Dölj': 'Hide', 'Visa': 'Show' }[g[1]]} ${b}`; }],

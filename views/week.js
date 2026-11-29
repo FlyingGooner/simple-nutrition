@@ -141,6 +141,19 @@ export function goalRow(d, pre = 'snitt mot förra veckan · ') {   // pre: vad 
     el('span', { class: ok ? 'kd-down' : 'wg-behind', text: ok ? '🟢' : '🟠' })));
 }
 
+// Snittet för perioden mot perioden innan (2026-11-29): "Veckosnitt 111,8 kg · −0,2 mot förra veckan · 6 av 7 dagar lägre".
+// pairs = [vikt, vikt samma dag perioden innan]; räknar dagar där båda finns. Visas bara när båda perioderna har vägningar.
+export function avgRow(cur, prev, lbl, prevLbl, pairs = []) {
+  if (!cur.length || !prev.length) return null;
+  const avg = (a) => a.reduce((x, y) => x + y, 0) / a.length, a = avg(cur), b = avg(prev), d = Math.round((a - b) * 10) / 10;
+  const kg1 = (v) => wOut(v).toLocaleString('sv-SE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const both = pairs.filter(([x, y]) => x != null && y != null), lower = both.filter(([x, y]) => x < y).length;
+  return el('p', { class: 'w-sub w-avg' },
+    el('span', { text: `${lbl} ${kg1(a)} ${wUnit()} · ` }),
+    el('span', { class: d < 0 ? 'kd-down' : d > 0 ? 'kd-up' : '', text: `${d === 0 ? '±0' : (d > 0 ? '+' : '−') + kg1(Math.abs(d))} ${wUnit()} mot ${prevLbl}` }),
+    both.length >= 2 ? el('span', { text: ` · ${lower} av ${both.length} dagar lägre` }) : null);
+}
+
 // Vikt (v0.5.13): senaste vägningen i veckan mot den sista vägningen veckan innan (2026-11-22).
 function weightCard(ws) {
   const inRange = (from) => [0, 1, 2, 3, 4, 5, 6].map((i) => addDays(from, i)).filter((k) => S.state.weights[k] != null);
@@ -162,6 +175,8 @@ function weightCard(ws) {
     // Snitten utskrivna (2026-11-22), som Månad: den stora siffran är senaste vägningen.
     d != null ? ((ref) => (wd.days >= 3 ? goalRow(d / wd.days * 7, ref + ' · ') : null) || el('p', { class: 'w-sub', text: ref }))(`mot ${kg1(wd.b)} ${wUnit()} ${shortDate(wd.bk)}`) : null,
     last == null || bw == null ? el('p', { class: 'w-sub', text: last == null ? 'Ingen vägning den här veckan än' : 'Ingen vägning veckan innan att jämföra med' }) : null,
+    avgRow(cur.map((k) => S.state.weights[k]), prev.map((k) => S.state.weights[k]), 'Veckosnitt', 'förra veckan',
+      [0, 1, 2, 3, 4, 5, 6].map((i) => [S.state.weights[addDays(ws, i)], S.state.weights[addDays(ws, i - 7)]])),
     kcalWeightChart(ws, 7));
 }
 

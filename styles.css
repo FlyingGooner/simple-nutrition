@@ -920,3 +920,4 @@ body { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
 
 /* Fokus (State layers / focus indicator). */
 :focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.w-avg .kd-down { color: var(--ok); font-weight: 600; } .w-avg .kd-up { color: var(--error, #ba1a1a); font-weight: 600; }
