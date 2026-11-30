@@ -332,8 +332,9 @@ I18N.add({
   'restaurang/snabbmat · uppskattning': 'restaurant/fast food · estimate', 'Korv med bröd': 'Hot dog', 'varmkorv med bröd och ketchup/senap · uppskattning': 'hot dog with bun and ketchup/mustard · estimate',
   'Sushi': 'Sushi', '1 bit nigiri eller maki · uppskattning': '1 piece of nigiri or maki · estimate',
 }, [
-  [/^(Veckosnitt|Månadssnitt) (.+) · $/, (g) => `${g[1] === 'Veckosnitt' ? 'Week average' : 'Month average'} ${g[2]} · `],   // 2026-11-29
-  [/^(.+) mot (förra veckan|förra månaden)$/, (g) => `${g[1]} vs ${g[2] === 'förra veckan' ? 'last week' : 'last month'}`],
+  [/^(Veckosnitt|Månadssnitt|Snitt 7 dagar) (.+) · $/, (g) => `${{ Veckosnitt: 'Week average', Månadssnitt: 'Month average', 'Snitt 7 dagar': '7-day average' }[g[1]]} ${g[2]} · `],   // 2026-11-29
+  [/^([▼▲±])\s?(\S+) (kg|lb) på 4 veckor$/, (g) => `${g[1]}${g[1] === '±' ? '' : ' '}${g[2]} ${g[3]} in 4 weeks`],
+  [/^(.+) mot (förra veckan|förra månaden|veckan innan)$/, (g) => `${g[1]} vs ${g[2] === 'förra månaden' ? 'last month' : g[2] === 'veckan innan' ? 'the week before' : 'last week'}`],
   [/^ · (\d+) av (\d+) dagar lägre$/, ' · $1 of $2 days lower'],
     [/^Skriv vikten i (\S+), t\.ex\. (\S+)\.$/, 'Enter the weight in $1, e.g. $2.'], [/^Öppna (\d.*)$/, 'Open $1'],
   [/^Hel sats, (\d+) portioner(?:, färdig vikt (.+) g)?$/, (g) => `Whole batch, ${g[1]} portions` + (g[2] ? `, cooked weight ${g[2]} g` : '')],   // 2026-11-23

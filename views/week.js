@@ -154,6 +154,21 @@ export function avgRow(cur, prev, lbl, prevLbl, pairs = []) {
     both.length >= 2 ? el('span', { text: ` · ${lower} av ${both.length} dagar lägre` }) : null);
 }
 
+// Snitt 7 dagar (2026-11-30): de senaste 7 dagarna t.o.m. idag (eller veckans söndag för en tidigare vecka) mot de 7 dagarna innan,
+// och förändringen på 4 veckor (samma 7-dagarsfönster 28 dagar tidigare). En kalendervecka hade bara en vägning på måndagen och
+// dolde trenden; 0,2–0,3 kg i veckan syns inte i dagens svängningar men väl över 4 veckor.
+function rollingRows(ws) {
+  const end = addDays(ws, 6) > today() ? today() : addDays(ws, 6), W = (k) => S.state.weights[k];
+  const span = (to) => [0, 1, 2, 3, 4, 5, 6].map((i) => addDays(to, -i)).filter((k) => W(k) != null).map(W);
+  const row = avgRow(span(end), span(addDays(end, -7)), 'Snitt 7 dagar', 'veckan innan',
+    [0, 1, 2, 3, 4, 5, 6].map((i) => [W(addDays(end, -i)), W(addDays(end, -i - 7))]));
+  const now7 = span(end), then7 = span(addDays(end, -28));
+  if (!now7.length || !then7.length) return [row];
+  const avg = (a) => a.reduce((x, y) => x + y, 0) / a.length, d = Math.round((avg(now7) - avg(then7)) * 10) / 10;
+  const kg1 = (v) => wOut(v).toLocaleString('sv-SE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  return [row, el('p', { class: 'w-sub w-avg' }, el('span', { class: d < 0 ? 'kd-down' : d > 0 ? 'kd-up' : '', text: d === 0 ? `±0 ${wUnit()} på 4 veckor` : `${d < 0 ? '▼' : '▲'} ${kg1(Math.abs(d))} ${wUnit()} på 4 veckor` }))];
+}
+
 // Vikt (v0.5.13): senaste vägningen i veckan mot den sista vägningen veckan innan (2026-11-22).
 function weightCard(ws) {
   const inRange = (from) => [0, 1, 2, 3, 4, 5, 6].map((i) => addDays(from, i)).filter((k) => S.state.weights[k] != null);
@@ -175,8 +190,7 @@ function weightCard(ws) {
     // Snitten utskrivna (2026-11-22), som Månad: den stora siffran är senaste vägningen.
     d != null ? ((ref) => (wd.days >= 3 ? goalRow(d / wd.days * 7, ref + ' · ') : null) || el('p', { class: 'w-sub', text: ref }))(`mot ${kg1(wd.b)} ${wUnit()} ${shortDate(wd.bk)}`) : null,
     last == null || bw == null ? el('p', { class: 'w-sub', text: last == null ? 'Ingen vägning den här veckan än' : 'Ingen vägning veckan innan att jämföra med' }) : null,
-    avgRow(cur.map((k) => S.state.weights[k]), prev.map((k) => S.state.weights[k]), 'Veckosnitt', 'förra veckan',
-      [0, 1, 2, 3, 4, 5, 6].map((i) => [S.state.weights[addDays(ws, i)], S.state.weights[addDays(ws, i - 7)]])),
+    ...rollingRows(ws),
     kcalWeightChart(ws, 7));
 }
 
