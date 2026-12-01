@@ -196,7 +196,12 @@ function mealCard(m, posts) {
   const body = [
     other ? null : outcomeRow(m.id),
     other ? null : habitDetails(m.id),
-    habitsOnly() && !posts.length ? null : el('details', { class: 'meal-food' + (posts.length ? ' has-food' : ''), 'data-sec': sec, open },
+    habitsOnly() && !posts.length ? null
+    // 2026-12-01: tom måltid – raden 🥗 Mat öppnar Lägg till direkt (ett tryck i stället för två).
+    : !posts.length && !other ? el('button', { class: 'meal-food meal-food-add', 'data-act': 'addopen', 'data-id': m.id, 'aria-label': `Lägg till mat i ${m.name}` },
+        el('span', { class: 'food-label', text: '🥗 Mat' }),
+        el('span', { class: 'meal-kcal', text: '+ Lägg till mat' }))
+    : el('details', { class: 'meal-food' + (posts.length ? ' has-food' : ''), 'data-sec': sec, open },
       el('summary', {},
         el('span', { class: 'food-label', text: posts.length ? '✅ Mat' : '🥗 Mat' }),
         el('span', { class: 'meal-kcal', text: posts.length ? `${kcal(total)} kcal` : 'Inget loggat' })),

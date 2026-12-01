@@ -925,3 +925,6 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; u
 /* Fokus (State layers / focus indicator). */
 :focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
 .w-avg .kd-down { color: var(--ok); font-weight: 600; } .w-avg .kd-up { color: var(--error, #ba1a1a); font-weight: 600; }
+/* 2026-12-01: tom måltid – 🥗 Mat är en knapp som öppnar Lägg till direkt */
+.meal-food-add { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: var(--r-md); background: var(--surface-container-high); font: inherit; font-size: .875rem; color: var(--on-surface-variant); cursor: pointer; text-align: left; }
+.meal-food-add .meal-kcal { margin-left: auto; color: var(--primary); font-weight: 500; }
