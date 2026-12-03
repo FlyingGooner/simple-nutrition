@@ -121,14 +121,15 @@ export function kcalWeightChart(from, n = 7) {
     // Förklaring bara för de streckade linjerna (2026-11-21): staplar och viktlinje förklarar sig själva.
     // Förklaring alltid (2026-11-21): vad staplar och linje är.
     // Förenklad (2026-11-22): bara staplar och målraden; utan viktmål raden för håller vikten.
+    // Tydligare (2026-12-03): en rad per förklaring, hela meningar.
     el('p', { class: 'kw-legend' },
-      el('span', { class: 'lg-bar' }), el('span', { text: ((ok) => ok.length ? `snitt ${kcal(ok.reduce((x, y) => x + y, 0) / ok.length)} kcal/dag` : 'kcal per dag')(kc.filter((v, i) => v && dayCheck(S.state, days[i], t).ok)) }),   // snittet för klara dagar (2026-11-22)
+      el('span', { class: 'lg-item' }, el('span', { class: 'lg-bar' }), el('span', { text: ((ok) => ok.length ? `ätit i snitt ${kcal(ok.reduce((x, y) => x + y, 0) / ok.length)} kcal/dag` : 'kcal per dag')(kc.filter((v, i) => v && dayCheck(S.state, days[i], t).ok)) })),   // snittet för klara dagar (2026-11-22)
       // Ljus stapel (2026-11-22): idag eller en dag som saknar måltider räknas inte än.
-      kc.some((v, i) => v && !dayCheck(S.state, days[i], t).ok) ? el('span', { class: 'lg-item' }, el('span', { class: 'lg-bar inc' }), el('span', { text: 'ej klar dag' })) : null,
-      goal ? el('span', { class: 'lg-item' }, el('span', { class: 'lg-goal' }), el('span', { text: `🎯 ≈ ${kcal(goal)} kcal/dag` }))
+      kc.some((v, i) => v && !dayCheck(S.state, days[i], t).ok) ? el('span', { class: 'lg-item' }, el('span', { class: 'lg-bar inc' }), el('span', { text: 'dag som inte är klar (räknas inte i snittet)' })) : null,
+      goal ? el('span', { class: 'lg-item' }, el('span', { class: 'lg-goal' }), el('span', { text: `🎯 mål ≈ ${kcal(goal)} kcal/dag` }))
         : ref ? el('span', { class: 'lg-item' }, el('span', { class: 'lg-ref' }), el('span', { text: `håller vikten ≈ ${kcal(ref)} kcal/dag` })) : null,
-      proj ? el('span', { class: 'lg-item' }, el('span', { class: 'lg-proj' }), el('span', { text: `prognos ${fmtNum(r1(wOut(proj.v1)))} ${wUnit()} ${shortDate(days[n - 1])}` })) : null,
-      before ? el('span', { class: 'lg-item' }, el('span', { class: 'lg-before' }), el('span', { text: `väntat vid start ${fmtNum(r1(wOut(before.v1)))} ${wUnit()}` })) : null));
+      proj ? el('span', { class: 'lg-item' }, el('span', { class: 'lg-proj' }), el('span', { text: `vikt ${shortDate(days[n - 1])} om trenden håller: ${fmtNum(r1(wOut(proj.v1)))} ${wUnit()}` })) : null,
+      before ? el('span', { class: 'lg-item' }, el('span', { class: 'lg-before' }), el('span', { text: `prognosen när perioden började: ${fmtNum(r1(wOut(before.v1)))} ${wUnit()}` })) : null));
 }
 
 // Utfall mot veckomålet (2026-11-22): d = ändring i kg per vecka; perWeek = visa som kg/v (Månad).

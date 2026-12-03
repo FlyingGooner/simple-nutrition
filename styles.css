@@ -707,7 +707,7 @@ main .day-head + * { margin-top: 10px; }
 .kw-dot { fill: var(--fg); }
 .kw-day { fill: var(--muted); font-size: 10px; }
 .kw-day.cur { fill: var(--fg); }
-.kw-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 4px 0 0; font-size: .75rem; color: var(--muted); }
+.kw-legend { display: flex; flex-direction: column; align-items: flex-start; gap: 4px 6px; margin: 4px 0 0; font-size: .75rem; color: var(--muted); }
 .kw-legend > span:nth-child(even) { margin-right: 8px; }
 .kw-legend > .lg-item { display: inline-flex; align-items: center; gap: 6px; margin-right: 8px; }
 .kw-legend > .lg-pace { flex-basis: 100%; color: var(--fg); }
