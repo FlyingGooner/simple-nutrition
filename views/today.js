@@ -274,9 +274,9 @@ function startPill() {
   const r = sinceStart(S.state, S.current);
   if (!r) return null;
   const v = (x) => fmtNum(Math.round(wOut(Math.abs(x)) * 10) / 10);
-  return el('span', { class: 'wk-pill', title: `Mot startvägningen ${v(r.w0)} ${wUnit()}` }, '🏁 ',
-    el('strong', { class: 'delta' + (r.d < 0 ? ' down' : r.d > 0 ? ' up' : ''), text: `${r.d === 0 ? '±0' : (r.d < 0 ? '−' : '+') + v(r.d)} ${wUnit()}` }),
-    ` sedan ${shortDate(r.s)}`);
+  // Kompakt, till vänster om veckans piller (2026-12-03): 🏁 startdatum och ändringen sedan dess.
+  return el('span', { class: 'wk-pill st-pill', title: `Mot startvägningen ${v(r.w0)} ${wUnit()}` }, `🏁 ${shortDate(r.s)} `,
+    el('strong', { class: 'delta' + (r.d < 0 ? ' down' : r.d > 0 ? ' up' : ''), text: `${r.d === 0 ? '±0' : (r.d < 0 ? '−' : '+') + v(r.d)} ${wUnit()}` }));
 }
 export function viewToday() {
   if (S.add) return viewAdd();
@@ -293,7 +293,7 @@ export function viewToday() {
     stepper('Byt dag', ['prev', 'Föregående dag'], 'today', ['next', 'Nästa dag'], isToday,
       isToday ? [el('span', { class: 'today-badge', text: 'IDAG' }), dateTitle(S.current)] : dateTitle(S.current), null, isToday ? '' : 'not-today'),
     el('div', { class: 'streak' }, st ? el('span', { title: 'Lyckade dagar i rad', text: `🔥 ${st} ${st === 1 ? 'dag' : 'dagar'}` }) : null,
-      weekPill(), startPill(),   // 2026-11-24: även när man bläddrat, räknat från den visade dagen
+      startPill(), weekPill(),   // 2026-11-24; start till vänster (2026-12-03): även när man bläddrat, räknat från den visade dagen
       isToday ? null : el('button', { class: 'link back-today', 'data-act': 'today', text: '↩ Till idag' })),
     isToday ? headGoal(posts) : (headShown = false, null)),
     ...arrange('today', {

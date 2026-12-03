@@ -928,3 +928,11 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; u
 /* 2026-12-01: tom måltid – 🥗 Mat är en knapp som öppnar Lägg till direkt */
 .meal-food-add { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: var(--r-md); background: var(--surface-container-high); font: inherit; font-size: .875rem; color: var(--on-surface-variant); cursor: pointer; text-align: left; }
 .meal-food-add .meal-kcal { margin-left: auto; color: var(--primary); font-weight: 500; }
+/* Startpillret (2026-12-03): kompakt, bredvid veckans på samma rad. */
+.day-head .streak > .wk-pill.st-pill { padding: 4px 10px; }
+.day-head .streak > .wk-pill:not(.st-pill) { padding: 4px 10px; }
+.day-head .streak:has(> .st-pill) { flex-wrap: wrap; gap: 4px; }
+.day-head .streak:has(> .st-pill) > .wk-pill { font-size: .8125rem; padding: 4px 8px; }
+/* Med startpillret: pillerraden under pilarna över hela bredden, så att båda får plats på en rad. */
+.day-head:has(.st-pill) .stepper > .icon { grid-row: 1; }
+.day-head .streak:has(> .st-pill) { grid-column: 1 / -1; grid-row: 2; margin-top: 8px; }

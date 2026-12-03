@@ -391,9 +391,9 @@ I18N.add({
   [/^Denna vecka ([−+±][\d,.]*) (kg|lb) sedan (.+)$/, 'This week $1 $2 since $3'],
   [/^månadens snitt ([\d,.]+) mot ([\d,.]+) (kg|lb) förra månaden( ·)?$/, "this month's avg $1 vs $2 $3 last month$4"],
   [/^🏁 sedan start (.+) \(([\d,.]+) (kg|lb)\):$/, '🏁 since start $1 ($2 $3):'],   // 2026-12-03
-  [/^sedan (\d+\/\d+)$/, 'since $1'],
   [/^Mot startvägningen ([\d,.]+) (kg|lb)$/, 'Vs the starting weigh-in $1 $2'],
   [/^Start (\d+\/\d+): ([\d,.]+) (kg|lb)$/, 'Start $1: $2 $3'],
+  [/^7-dagars medel · sedan start (.+)$/, '7-day average · since start $1'],
   [/^Start (\d+\/\d+) sparad$/, 'Start $1 saved'],
   [/^([\d,.]+) (kg|lb) (\d+\/\d+)$/, '$1 $2 $3'],
   [/^väntat vid start ([\d,.]+) (kg|lb)$/, 'expected at start $1 $2'],   // 2026-11-26

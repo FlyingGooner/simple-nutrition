@@ -1,7 +1,15 @@
 // View: Trend – weight (7-day average), the last 4 weeks as a table, weight chart 12 weeks, kcal vs weight.
-import { avg7Of, weightPlan, weightForecast, weightTrend, energyEstimate, periodEnergy, currentWeight, addDays, KCAL_PER_KG, parseKey, weekStart, isoWeek, weekStats, habitWeek, habitStreak, habitRange, habitLongest } from '../store.js';
+import { sinceStart, avg7Of, weightPlan, weightForecast, weightTrend, energyEstimate, periodEnergy, currentWeight, addDays, KCAL_PER_KG, parseKey, weekStart, isoWeek, weekStats, habitWeek, habitStreak, habitRange, habitLongest } from '../store.js';
 import { today, S, el, svg, kcal, fmtNum, shortDate, pct, goals, weekSessions, arrange, wOut, wUnit, stat } from '../ui.js';
 
+// Sedan startvägningen (2026-12-03): en rad i Vikt-kortet på Vecka och Månad. upto = periodens senaste vägning.
+export function startRow(upto) {
+  const r = upto ? sinceStart(S.state, upto) : null;
+  if (!r) return null;
+  const v = (x) => fmtNum(Math.round(wOut(Math.abs(x)) * 10) / 10);
+  return el('p', { class: 'w-sub w-start' }, `🏁 sedan start ${shortDate(r.s)} (${wOut(r.w0).toLocaleString("sv-SE", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ${wUnit()}): `,
+    el('strong', { class: 'delta' + (r.d < 0 ? ' down' : r.d > 0 ? ' up' : ''), text: `${r.d === 0 ? '±0' : (r.d < 0 ? '−' : '+') + v(r.d)} ${wUnit()}` }));
+}
 // 7-day average of the weights in [k-6, k], or null.
 export const avg7 = (k) => avg7Of(S.state.weights, k);
 const r1 = (x) => Math.round(x * 10) / 10;
@@ -37,6 +45,7 @@ function summary(t) {
       el('span', { class: 'w-now', text: `${fmtNum(r1(wOut(now)))} ${wUnit()}` }),
       back != null ? el('span', { class: 'w-chg' }, delta(now - back), el('small', { text: ' 4 v' })) : null),
     back != null ? kcalDayLine(now - back, backK, lastK) : null,
+    startRow(lastK),   // 2026-12-03
     chart(),
     goalLine(now, null),
     aheadTiles(),
@@ -192,9 +201,11 @@ export function weekTable(wsList) {
 // Vikt över hela tiden (beslut 2026-11-10): från första vägningen till idag, minst 4 veckor. Skalar med tiden:
 // 7-dagars medel som linje (glesas ut till högst ~180 punkter), vägningar som ringar bara när de får plats (≤ 180 dagar).
 function chart() {
-  const keys = Object.keys(S.state.weights).sort();
+  // Startvägning (2026-12-03): finns en, börjar kurvan där (utan 4-veckorsminimum).
+  const st = S.state.wstart && S.state.weights[S.state.wstart] != null ? S.state.wstart : null;
+  const keys = Object.keys(S.state.weights).filter((k) => !st || k >= st).sort();
   if (keys.length < 2) return null;
-  const end = today(), first = keys[0] < addDays(end, -27) ? keys[0] : addDays(end, -27);
+  const end = today(), first = st || (keys[0] < addDays(end, -27) ? keys[0] : addDays(end, -27));
   const days = [];
   for (let k = first; k <= end; k = addDays(k, 1)) days.push(k);
   const n = days.length, step = Math.max(1, Math.ceil(n / 180));
@@ -219,7 +230,7 @@ function chart() {
       dots.map((p) => svg('circle', { class: 'w-dot-extra', cx: r(x(p[0])), cy: r(y(p[1])), r: 2 })),
       svg('path', { class: 'w-line', d }),
       // Förklaringen i diagrammet (2026-11-21) i stället för en egen rad.
-      svg('text', { class: 'ax', x: W, y: 8, 'text-anchor': 'end' }, `7-dagars medel · ${span}`))];
+      svg('text', { class: 'ax', x: W, y: 8, 'text-anchor': 'end' }, st ? `7-dagars medel · sedan start ${shortDate(st)}` : `7-dagars medel · ${span}`))];
 }
 
 export function viewTrend() {
