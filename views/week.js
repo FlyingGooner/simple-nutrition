@@ -1,5 +1,5 @@
 // View: Vecka – vanor först (följsamhet, fusk, orsaker, träning), sedan kalorier som stöd (beslut 2026-11-09).
-import { weekStats, weekStart, addDays, isoWeek, habitWeek, currentWeight, dayCheck, energyEstimate, goalFor, sumN, weightPlan } from '../store.js';
+import { sinceStart, weekStats, weekStart, addDays, isoWeek, habitWeek, currentWeight, dayCheck, energyEstimate, goalFor, sumN, weightPlan } from '../store.js';
 import { weekDelta, signed, signedK, vsChip } from './trend.js';
 import { today, S, el, svg, stepper, stat, kcal, shortDate, pct, reasonName, goals, weekSessions, sessionText, fmtNum, arrange, wOut, wUnit, dayLetters } from '../ui.js';
 
@@ -132,6 +132,14 @@ export function kcalWeightChart(from, n = 7) {
       before ? el('span', { class: 'lg-item' }, el('span', { class: 'lg-before' }), el('span', { text: `prognosen när perioden började: ${fmtNum(r1(wOut(before.v1)))} ${wUnit()}` })) : null));
 }
 
+// Sedan startvägningen (2026-12-03): en rad i Vikt-kortet på Vecka och Månad. upto = periodens senaste vägning.
+export function startRow(upto) {
+  const r = upto ? sinceStart(S.state, upto) : null;
+  if (!r) return null;
+  const v = (x) => fmtNum(Math.round(wOut(Math.abs(x)) * 10) / 10);
+  return el('p', { class: 'w-sub w-start' }, `🏁 sedan start ${shortDate(r.s)} (${wOut(r.w0).toLocaleString("sv-SE", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ${wUnit()}): `,
+    el('strong', { class: 'delta' + (r.d < 0 ? ' down' : r.d > 0 ? ' up' : ''), text: `${r.d === 0 ? '±0' : (r.d < 0 ? '−' : '+') + v(r.d)} ${wUnit()}` }));
+}
 // Utfall mot veckomålet (2026-11-22): d = ändring i kg per vecka; perWeek = visa som kg/v (Månad).
 export function goalRow(d, pre = 'snitt mot förra veckan · ') {   // pre: vad ändringen jämförs med
   const p = weightPlan(S.state.wgoal, currentWeight(S.state), today());
@@ -191,6 +199,7 @@ function weightCard(ws) {
     // Snitten utskrivna (2026-11-22), som Månad: den stora siffran är senaste vägningen.
     d != null ? ((ref) => (wd.days >= 3 ? goalRow(d / wd.days * 7, ref + ' · ') : null) || el('p', { class: 'w-sub', text: ref }))(`mot ${kg1(wd.b)} ${wUnit()} ${shortDate(wd.bk)}`) : null,
     last == null || bw == null ? el('p', { class: 'w-sub', text: last == null ? 'Ingen vägning den här veckan än' : 'Ingen vägning veckan innan att jämföra med' }) : null,
+    startRow(cur[cur.length - 1]),
     ...rollingRows(ws),
     kcalWeightChart(ws, 7));
 }

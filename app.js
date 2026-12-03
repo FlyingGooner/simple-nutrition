@@ -670,6 +670,15 @@ app.addEventListener('click', (ev) => {
       if (g && !g.date && g.pct == null && Math.abs(g.rate - r) < 0.005) { delete S.state.wgoal; persist(); render(); snackbar('Inget viktmål', null, null, 2500); return; }
       quickGoal(r); return;
     }
+    case 'wstartoff': withUndo('Startvägningen togs bort', () => { delete S.state.wstart; }); return;
+    case 'wstartsave': {   // Startvägning (2026-12-03): vägningen den dagen eller den första efter
+      const d = document.getElementById('ws-date')?.value || '';
+      if (!validDate(d)) { snackbar('Välj ett datum', null, null, 3000); return; }
+      const k = Object.keys(S.state.weights).filter((x) => x >= d).sort()[0];
+      if (!k) { snackbar('Ingen vägning den dagen eller senare', null, null, 3000); return; }
+      S.state.wstart = k; persist(); render(); snackbar(`Start ${shortDate(k)} sparad`, null, null, 2500);
+      return;
+    }
     case 'wgoaloff': withUndo('Viktmålet togs bort', () => { delete S.state.wgoal; }); return;
     case 'wgoalsave': {   // Viktmål (2026-11-21): Målvikt (valfritt datum) eller Takt (kg/%), högst 1 % av vikten per vecka
       const v = (i) => document.getElementById(i)?.value.trim() ?? '';

@@ -1,8 +1,8 @@
 // View: Idag – summary, meals with posts, weight. "+ Lägg till" opens views/add.js in place of the day.
-import { parseKey, sumN, postN, goalFor, setGoal, addDays, habitDay, habitStreak, dayCheck, energyEstimate, weightPlan, currentWeight, weekStart } from '../store.js';
+import { sinceStart, parseKey, sumN, postN, goalFor, setGoal, addDays, habitDay, habitStreak, dayCheck, energyEstimate, weightPlan, currentWeight, weekStart } from '../store.js';
 import { goalRow } from './week.js';
 import { sameDay } from './trend.js';
-import { today, S, setOpen, el, svg, stepper, stat, kcal, fmtNum, pct, dateTitle, wOut, wIn, wUnit, amountText, mealName, reasonName, arrange, habitsOnly } from '../ui.js';
+import { shortDate, today, S, setOpen, el, svg, stepper, stat, kcal, fmtNum, pct, dateTitle, wOut, wIn, wUnit, amountText, mealName, reasonName, arrange, habitsOnly } from '../ui.js';
 import { viewAdd } from './add.js';
 import { dayHabits, outcomeRow, habitDetails, extraCards, workoutCards, addRow } from './habits.js';
 import { OUTCOMES } from '../habit-store.js';
@@ -269,6 +269,15 @@ function weekPill() {
     el('strong', { class: 'delta' + (d < 0 ? ' down' : d > 0 ? ' up' : ''), text: `${d === 0 ? '±0' : (d < 0 ? '−' : '+') + v(d)} ${wUnit()}` }),
     g ? ` · 🎯 ${g.rate < 0 ? '−' : '+'}${v(g.rate)} ${wUnit()}/v${mark}` : ' sedan förra veckan');
 }
+// Sedan startvägningen (2026-12-03): eget piller bredvid veckans, räknat till den visade dagen.
+function startPill() {
+  const r = sinceStart(S.state, S.current);
+  if (!r) return null;
+  const v = (x) => fmtNum(Math.round(wOut(Math.abs(x)) * 10) / 10);
+  return el('span', { class: 'wk-pill', title: `Mot startvägningen ${v(r.w0)} ${wUnit()}` }, '🏁 ',
+    el('strong', { class: 'delta' + (r.d < 0 ? ' down' : r.d > 0 ? ' up' : ''), text: `${r.d === 0 ? '±0' : (r.d < 0 ? '−' : '+') + v(r.d)} ${wUnit()}` }),
+    ` sedan ${shortDate(r.s)}`);
+}
 export function viewToday() {
   if (S.add) return viewAdd();
   const isToday = S.current === today();
@@ -284,7 +293,7 @@ export function viewToday() {
     stepper('Byt dag', ['prev', 'Föregående dag'], 'today', ['next', 'Nästa dag'], isToday,
       isToday ? [el('span', { class: 'today-badge', text: 'IDAG' }), dateTitle(S.current)] : dateTitle(S.current), null, isToday ? '' : 'not-today'),
     el('div', { class: 'streak' }, st ? el('span', { title: 'Lyckade dagar i rad', text: `🔥 ${st} ${st === 1 ? 'dag' : 'dagar'}` }) : null,
-      weekPill(),   // 2026-11-24: även när man bläddrat, räknat från den visade dagen
+      weekPill(), startPill(),   // 2026-11-24: även när man bläddrat, räknat från den visade dagen
       isToday ? null : el('button', { class: 'link back-today', 'data-act': 'today', text: '↩ Till idag' })),
     isToday ? headGoal(posts) : (headShown = false, null)),
     ...arrange('today', {

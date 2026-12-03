@@ -140,6 +140,7 @@ export function validate(raw) {
       if (isObj(raw.layout[v])) s.layout[v] = { order: ids(raw.layout[v].order), hidden: ids(raw.layout[v].hidden) };
     }
   }
+  if (validDate(raw.wstart)) s.wstart = raw.wstart;   // startvägning (2026-12-03)
   const wg = cleanWgoal(raw.wgoal);
   if (wg) s.wgoal = wg;
   if (isObj(raw.weights)) {
@@ -192,6 +193,14 @@ export function setGoal(state, k, patch) {
   const next = { ...cur, ...patch, from: k };
   for (const f of Object.keys(next)) if (next[f] === undefined) delete next[f];
   state.goals = state.goals.filter((g) => g.from !== k).concat(next).sort((a, b) => (a.from < b.from ? -1 : 1));
+}
+/* ---------- Startvägning (2026-12-03) ---------- */
+// wstart = datum för en vägning. sinceStart: senaste vägningen till och med upto (efter starten) mot startvägningen. null utan start eller vägning.
+export function sinceStart(state, upto) {
+  const s = state.wstart, w0 = s ? state.weights[s] : null;
+  if (w0 == null || upto <= s) return null;
+  const k = Object.keys(state.weights).filter((x) => x > s && x <= upto).sort().pop();
+  return k ? { s, w0, k, w: state.weights[k], d: Math.round((state.weights[k] - w0) * 10) / 10 } : null;
 }
 /* ---------- Viktmål (2026-11-21) ---------- */
 // wgoal = { target: kg, date: datum } eller { target: kg, rate: kg/vecka }. Takten får vara högst 1 % av kroppsvikten per vecka.
@@ -624,6 +633,7 @@ export const EXPORT_SCHEMA = {
   foods: 'lista { id, name, n per 100 g, u?: [mått, gram per mått] }, egna produkter, max 1000',
   aliases: 'objekt sökord (gemener, ≤ 40 tecken) → ref, max 1000',
   weights: 'objekt datum → kg 20–400 (en decimal)',
+  wstart: 'valfritt datum för startvägningen (en vägning i weights); Dag, Vecka och Månad visar ändringen sedan dess',
   wgoal: 'valfritt { target: målvikt kg 20–400, date: datum } eller { target, rate: kg per vecka 0,05–4 } eller { rate } (gå ner rate kg/vecka utan målvikt) eller { pct, target? } (takt i % av nuvarande vikt per vecka, 0,05–1) eller { target } (målvikt utan datum: prognos visas, kaloriråd på 0,5 %/v); appen tillåter högst 1 % av kroppsvikten per vecka',
   habits: 'objekt datum → { måltids-id | "extra-<n>": { outcome: "followed" | "cheat" | "skipped", reason?: orsaks-id, note?: ≤ 140 tecken } }',
   workouts: 'objekt datum → lista { types: [passtyp-id], km?, sec? }',

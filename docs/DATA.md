@@ -22,6 +22,7 @@ Källan för beskrivningen är `EXPORT_SCHEMA` och `EXPORT_EXAMPLE` i `store.js`
 | `meals[].opt` | valfritt `true`: måltiden krävs inte för en komplett dag (2026-11-21) |
 | `weights` | datum → kg (20–400) |
 | `wgoal` | valfritt: `{ target, date }` eller `{ target, rate }` – målvikt kg (20–400) och slutdatum eller takt kg/vecka (0,05–4). Appen tillåter högst 1 % av kroppsvikten per vecka. |
+| `wstart` | valfritt: datum för startvägningen (en vägning i `weights`). Dag, Vecka och Månad visar ändringen sedan dess. |
 | `habits` | datum → { måltids-id \| `extra-n`: { outcome: followed/cheat/skipped, reason?, note? } } |
 | `workouts` | datum → [{ types, km?, sec? }] |
 | `settings` | orsaker, gräns för lyckad dag, plan, passtyper och mål |

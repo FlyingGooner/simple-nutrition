@@ -67,6 +67,19 @@ function wgoalSection() {
   ];
 }
 
+// Startvägning (2026-12-03): en vägning som Dag, Vecka och Månad räknar ändringen från.
+function wstartSection() {
+  const s = S.state.wstart, w0 = s ? S.state.weights[s] : null;
+  return [
+    el('label', { class: 'goal-row' }, el('span', { text: 'Datum' }),
+      el('input', { type: 'date', class: 'num-in date-in', id: 'ws-date', value: s || '', max: today(), 'aria-label': 'Startvägningens datum' })),
+    el('div', { class: 'save-row' },
+      s ? el('button', { class: 'link', 'data-act': 'wstartoff', text: 'Ta bort start' }) : null,
+      el('button', { class: 'weigh-save', 'data-act': 'wstartsave', text: 'Spara start' })),
+    w0 != null ? el('p', { class: 'small', text: `Start ${shortDate(s)}: ${fmtNum(Math.round(wOut(w0) * 10) / 10)} ${wUnit()}` }) : null,
+    el('p', { class: 'muted small', text: 'Välj dagen du började. Appen tar vägningen den dagen, eller den första efter. Dag, Vecka och Månad visar sedan hur mycket du gått ner eller upp sedan dess (🏁).' }),
+  ];
+}
 function helpCard() {
   const frag = document.importNode((document.getElementById(self.I18N.lang() === 'en' ? 'help-tpl-en' : 'help-tpl') || document.getElementById('help-tpl')).content, true);
   const sec = frag.querySelector('.help');
@@ -152,6 +165,7 @@ export function viewSettings() {
               Array.from({ length: 15 }, (_, i) => el('option', { value: i, selected: i === s[k], text: i ? `${i} pass` : 'Inget mål' }))))))),
     group('kcal', 'Kalorier', g.kcal ? `${kcal(g.kcal)} kcal/dag` : 'Inget mål',
       sec('wgoal', 'Viktmål', !S.state.wgoal ? 'Inget mål' : S.state.wgoal.pct != null && S.state.wgoal.target == null ? `−${fmtNum(S.state.wgoal.pct, 2)} %/v` : S.state.wgoal.target == null ? `−${fmtNum(Math.round(wOut(S.state.wgoal.rate) * 100) / 100)} ${wUnit()}/v` : `${fmtNum(Math.round(wOut(S.state.wgoal.target) * 10) / 10)} ${wUnit()}`, wgoalSection()),
+      sec('wstart', 'Startvägning', S.state.wstart && S.state.weights[S.state.wstart] != null ? `${fmtNum(Math.round(wOut(S.state.weights[S.state.wstart]) * 10) / 10)} ${wUnit()} ${shortDate(S.state.wstart)}` : 'Ingen', wstartSection()),
       sec('goal', 'Kalorimål', g.kcal ? `${kcal(g.kcal)} kcal/dag` : 'Inget mål',
         el('label', { class: 'goal-row' }, el('span', { text: 'kcal per dag' }),
           el('input', { type: 'text', inputmode: 'numeric', class: 'num-in', value: g.kcal ? String(g.kcal) : '', placeholder: 'Inget mål', id: 'g-kcal', 'aria-label': 'Kalorimål per dag' }),
