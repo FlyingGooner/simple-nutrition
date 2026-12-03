@@ -671,14 +671,6 @@ app.addEventListener('click', (ev) => {
       quickGoal(r); return;
     }
     case 'wstartoff': withUndo('Startvägningen togs bort', () => { delete S.state.wstart; }); return;
-    case 'wstartsave': {   // Startvägning (2026-12-03): vägningen den dagen eller den första efter
-      const d = document.getElementById('ws-date')?.value || '';
-      if (!validDate(d)) { snackbar('Välj ett datum', null, null, 3000); return; }
-      const k = Object.keys(S.state.weights).filter((x) => x >= d).sort()[0];
-      if (!k) { snackbar('Ingen vägning den dagen eller senare', null, null, 3000); return; }
-      S.state.wstart = k; persist(); render(); snackbar(`Start ${shortDate(k)} sparad`, null, null, 2500);
-      return;
-    }
     case 'wgoaloff': withUndo('Viktmålet togs bort', () => { delete S.state.wgoal; }); return;
     case 'wgoalsave': {   // Viktmål (2026-11-21): Målvikt (valfritt datum) eller Takt (kg/%), högst 1 % av vikten per vecka
       const v = (i) => document.getElementById(i)?.value.trim() ?? '';
@@ -801,6 +793,13 @@ app.addEventListener('change', (ev) => {
       const v = cleanText(t.value, 140);
       if (v) e.note = v; else delete e.note;
       persist(); return;
+    }
+    case 'wstart': {   // Startvägning (2026-12-03): vald i listan med tidigare vägningar
+      const k = t.value;
+      if (!k) { withUndo('Startvägningen togs bort', () => { delete S.state.wstart; }); return; }
+      if (!validDate(k) || S.state.weights[k] == null) return;
+      S.state.wstart = k; persist(); render(); snackbar(`Start ${shortDate(k)} sparad`, null, null, 2500);
+      return;
     }
     case 'lang': self.I18N.setLang(t.value); return;
     case 'theme': self.THEME.set(t.value); render(); return;

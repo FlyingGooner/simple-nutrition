@@ -69,15 +69,16 @@ function wgoalSection() {
 
 // Startvägning (2026-12-03): en vägning som Dag, Vecka och Månad räknar ändringen från.
 function wstartSection() {
-  const s = S.state.wstart, w0 = s ? S.state.weights[s] : null;
+  // Lista över vägningarna i tidsordning (2026-12-03) i stället för datumväljare.
+  const s = S.state.wstart, ks = Object.keys(S.state.weights).sort();
+  const lbl = (k) => `${shortDate(k)} ${k.slice(0, 4)} · ${fmtNum(Math.round(wOut(S.state.weights[k]) * 10) / 10)} ${wUnit()}`;
   return [
-    el('label', { class: 'goal-row' }, el('span', { text: 'Datum' }),
-      el('input', { type: 'date', class: 'num-in date-in', id: 'ws-date', value: s || '', max: today(), 'aria-label': 'Startvägningens datum' })),
-    el('div', { class: 'save-row' },
-      s ? el('button', { class: 'link', 'data-act': 'wstartoff', text: 'Ta bort start' }) : null,
-      el('button', { class: 'weigh-save', 'data-act': 'wstartsave', text: 'Spara start' })),
-    w0 != null ? el('p', { class: 'small', text: `Start ${shortDate(s)}: ${fmtNum(Math.round(wOut(w0) * 10) / 10)} ${wUnit()}` }) : null,
-    el('p', { class: 'muted small', text: 'Välj dagen du började. Appen tar vägningen den dagen, eller den första efter. Dag, Vecka och Månad visar sedan hur mycket du gått ner eller upp sedan dess (🏁).' }),
+    ks.length ? el('label', { class: 'goal-row' }, el('span', { text: 'Vägning' }),
+      el('select', { 'data-act': 'wstart', 'aria-label': 'Startvägning' },
+        el('option', { value: '', selected: !s, text: 'Ingen' }),
+        ks.map((k) => el('option', { value: k, selected: k === s, text: lbl(k), 'data-no-tr': '' }))))
+      : el('p', { class: 'muted small', text: 'Inga vägningar än. Väg dig under Dag först.' }),
+    el('p', { class: 'muted small', text: 'Välj vägningen du började med. Dag, Vecka, Månad och Historik räknar sedan från den (🏁).' }),
   ];
 }
 function helpCard() {
