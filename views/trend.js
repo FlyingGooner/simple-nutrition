@@ -49,7 +49,7 @@ function summary(t) {
     back != null ? kcalDayLine(now - back, backK, lastK) : null,
     startRow(lastK),   // 2026-12-03
     chart(),
-    goalLine(now, null),
+    goalWeeks() || goalLine(now, null),   // 2026-12-04: vecka för vecka mot takten
     aheadTiles(),
     habitRow());   // städning 2026-11-21: "Totalt sedan" bort – kurvan visar hela tiden
 }
@@ -71,6 +71,31 @@ export function goalLine(cur, actual) {
     actual != null ? [' · ', part('senaste 4 v', rate(actual))] : null), forecastLine()];
 }
 // "Är jag i fas?" (2026-11-21) – prognos från den faktiska trenden.
+// Har jag hållit takten? (2026-12-04) Målets takt, de senaste veckorna (vecka mot veckan innan, räknat per vecka som Vecka)
+// med ✅/🟠, hur många veckor som höll och trenden; sist prognosen för målvikten.
+function goalWeeks() {
+  const p = weightPlan(S.state.wgoal, currentWeight(S.state), today());
+  if (!p || p.reached || !p.rate) return null;
+  const v1 = (x) => fmtNum(Math.round(wOut(Math.abs(x)) * 10) / 10), sg = (x) => (x < 0 ? '−' : x > 0 ? '+' : '±');
+  const from = S.state.wstart ? weekStart(S.state.wstart) : null, weeks = [];
+  for (let ws = weekStart(today()), i = 0; i < 6; i++, ws = addDays(ws, -7)) {
+    if (from && ws < from) break;
+    const wd = weekDelta(ws);
+    if (wd && wd.days >= 3) weeks.unshift({ ws, d: wd.d / wd.days * 7 });
+  }
+  if (!weeks.length) return null;
+  const ok = (d) => { const off = d - p.rate; return Math.abs(off) < 0.05 || off * Math.sign(p.rate) > 0; };
+  const nOk = weeks.filter((w) => ok(w.d)).length, f = weightForecast(S.state, today());
+  const tgt = S.state.wgoal.target;
+  return el('div', { class: 'gw' },
+    el('p', { class: 'w-sub gw-head' }, el('strong', { text: `🎯 ${sg(p.rate)}${v1(p.rate)} ${wUnit()}/v` }), tgt != null ? ` mot ${v1(tgt)} ${wUnit()}` : null),
+    el('div', { class: 'gw-weeks' }, weeks.map((w) => el('div', { class: 'gw-w' + (ok(w.d) ? ' ok' : ' miss') },
+      el('span', { class: 'gw-n', text: `v${isoWeek(w.ws)}` }), el('strong', { text: `${sg(w.d)}${v1(w.d)}` }), el('span', { text: ok(w.d) ? '✅' : '🟠' })))),
+    el('p', { class: 'w-sub' }, `Höll takten ${nOk} av ${weeks.length} veckor`,
+      f && f.ready ? [' · trend ', el('strong', { text: `${sg(f.week)}${fmtNum(Math.abs(wOut(f.week)), 2)} ${wUnit()}/v` })] : null),
+    f && f.ready && f.date && tgt != null ? el('p', { class: 'w-sub' }, `${v1(tgt)} ${wUnit()} med trenden ≈ `, el('strong', { text: shortDate(f.date) }),
+      f.planned ? ` · enligt plan ${shortDate(f.planned)}` : null) : null);
+}
 export function forecastLine() {
   const f = weightForecast(S.state, today());
   if (!f) return null;

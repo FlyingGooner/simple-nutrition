@@ -394,6 +394,13 @@ I18N.add({
   [/^Mot startvägningen ([\d,.]+) (kg|lb)$/, 'Vs the starting weigh-in $1 $2'],
   [/^Start (\d+\/\d+): ([\d,.]+) (kg|lb)$/, 'Start $1: $2 $3'],
   [/^sedan start (\d+\/\d+)$/, 'since start $1'],
+  [/^mot ([\d,.]+) (kg|lb)$/, 'towards $1 $2'],   // Historik veckor (2026-12-04)
+  [/^v(\d+)$/, 'wk $1'],
+  [/^Höll takten (\d+) av (\d+) veckor$/, 'Kept the pace $1 of $2 weeks'],
+  [/^· trend$/, '· trend'],
+  [/^([\d,.]+) (kg|lb) med trenden ≈$/, '$1 $2 at this trend ≈'],
+  [/^· enligt plan (.+)$/, '· planned $1'],
+  [/^🎯 ([−+±][\d,.]+) (kg|lb)\/v$/, '🎯 $1 $2/wk'],
   [/^7-dagars medel · sedan start (.+)$/, '7-day average · since start $1'],
   [/^Start (\d+\/\d+) sparad$/, 'Start $1 saved'],
   [/^([\d,.]+) (kg|lb) (\d+\/\d+)$/, '$1 $2 $3'],

@@ -940,3 +940,10 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; u
 .meals .meal-need ~ .meal-need { box-shadow: none; }
 .meals .meal-need ~ .meal-need .meal-food > summary { box-shadow: none; }
 .stats.stats3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }   /* Vecka: följsamhet · följde · fusk (2026-12-04) */
+/* Historik: veckorna mot takten (2026-12-04) */
+.gw { margin: 6px 0 2px; }
+.gw-weeks { display: flex; gap: 6px; margin: 6px 0; }
+.gw-w { flex: 1; display: grid; justify-items: center; gap: 1px; padding: 6px 2px; border-radius: var(--r-md); background: var(--surface-container-high); font-size: .8125rem; font-variant-numeric: tabular-nums; }
+.gw-w .gw-n { font-size: .6875rem; color: var(--muted); }
+.gw-w.ok strong { color: var(--ok, #4caf50); }
+.gw-w.miss strong { color: var(--need); }
