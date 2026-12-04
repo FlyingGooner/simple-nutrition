@@ -947,3 +947,6 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; u
 .gw-w .gw-n { font-size: .6875rem; color: var(--muted); }
 .gw-w.ok strong { color: var(--ok, #4caf50); }
 .gw-w.miss strong { color: var(--need); }
+/* Omg. 1 (2026-12-04): vanknapparnas text på en rad ("Hoppade över" bröts). */
+.hab-b { gap: 4px; padding: 0 6px; }
+.hab-b small { white-space: nowrap; }
