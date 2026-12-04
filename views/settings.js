@@ -70,7 +70,7 @@ function wgoalSection() {
 // Startvägning (2026-12-03): en vägning som Dag, Vecka och Månad räknar ändringen från.
 function wstartSection() {
   // Lista över vägningarna i tidsordning (2026-12-03) i stället för datumväljare.
-  const s = S.state.wstart, ks = Object.keys(S.state.weights).sort();
+  const s = S.state.wstart, ks = Object.keys(S.state.weights).sort().reverse();   // nyast först (2026-12-04)
   const lbl = (k) => `${shortDate(k)} ${k.slice(0, 4)} · ${fmtNum(Math.round(wOut(S.state.weights[k]) * 10) / 10)} ${wUnit()}`;
   return [
     ks.length ? el('label', { class: 'goal-row' }, el('span', { text: 'Vägning' }),
