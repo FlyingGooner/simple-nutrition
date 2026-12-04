@@ -117,11 +117,12 @@ export function viewHistory() {
         el('span', { class: 'lg lg-weigh' }), ' Vägning', el('span', { class: 'lg lg-train' }), ' Träning')),
     habits: () => monthHabits(mFrom, mTo),
     more: () => { const gs = monthGoals(mw, days), dk = a7 != null && pa != null ? a7 - pa : null;
+      if (!gs.length && !sessions && a7 == null) return null;   // 2026-12-04 (omg. 5): inget att visa → inget kort
       return el('section', { class: 'card' }, el('div', { class: 'stats' },
       ...gs,
       sessions && !gs.length ? stat(String(sessions), 'pass i månaden', km ? ` · ${Math.round(dOut(km) * 10) / 10} ${dUnit()}` : '') : null,   // 0 pass döljs (2026-11-21)
       // kcal/dag mot förra månaden (2026-11-24), som Vecka: mer = rött.
-      stat(a7 == null ? '–' : kcal(a7), 'kcal/dag i snitt', dk ? el('span', { class: 'delta' + (dk < 0 ? ' down' : ' up'), title: 'Mot förra månaden', text: ` ${dk > 0 ? '+' : '−'}${kcal(Math.abs(dk))}` }) : null)),
+      a7 == null ? null : stat(kcal(a7), 'kcal/dag i snitt', dk ? el('span', { class: 'delta' + (dk < 0 ? ' down' : ' up'), title: 'Mot förra månaden', text: ` ${dk > 0 ? '+' : '−'}${kcal(Math.abs(dk))}` }) : null)),
       gs.length && km ? el('p', { class: 'muted small center', text: `${sessions} pass · ${Math.round(dOut(km) * 10) / 10} ${dUnit()}` }) : null,
       energyStats(mFrom, mTo)); },
     weeks: () => { const ws = []; for (let w = weekStart(mFrom); w <= mTo && w <= today(); w = addDays(w, 7)) ws.push(w); return weekTable(ws); },
