@@ -1,6 +1,6 @@
 // View: Vecka – vanor först (följsamhet, fusk, orsaker, träning), sedan kalorier som stöd (beslut 2026-11-09).
 import { weekStats, weekStart, addDays, isoWeek, habitWeek, currentWeight, dayCheck, energyEstimate, goalFor, sumN, weightPlan } from '../store.js';
-import { weekDelta, signed, signedK, vsChip, startRow } from './trend.js';
+import { weekDelta, signed, signedK, vsChip, startRow, periodDelta, periodRow } from './trend.js';
 export { startRow };
 import { today, S, el, svg, stepper, stat, kcal, shortDate, pct, reasonName, goals, weekSessions, sessionText, fmtNum, arrange, wOut, wUnit, dayLetters } from '../ui.js';
 
@@ -180,7 +180,8 @@ function weightCard(ws) {
   if (!cur.length && !prev.length) return null;
   const last = cur.length ? S.state.weights[cur[cur.length - 1]] : null;
   // Mot samma veckodag veckan innan (2026-11-23).
-  const wd = weekDelta(ws), bw = wd?.b ?? null, d = wd?.d ?? null;
+  // Veckan mot förra veckan (2026-12-04): veckans ändring (sista vägningen mot sista före veckan) och förra veckans.
+  const d = periodDelta(ws, addDays(ws, 6)), d0 = periodDelta(addDays(ws, -7), addDays(ws, -1)), bw = d0;
   const dTxt = d == null ? '' : d === 0 ? `±0 ${wUnit()}` : `${d > 0 ? '+' : '−'}${fmtNum(wOut(Math.abs(d)))} ${wUnit()}`;
   const kg1 = (v) => wOut(v).toLocaleString('sv-SE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   // Kompakt (v0.5.14): en rad – vikt till vänster, förändring till höger, jämförelsen i liten text.
@@ -189,12 +190,11 @@ function weightCard(ws) {
       el('span', { class: 'w-label', text: 'Vikt' }),
       el('span', { class: 'w-now', text: last != null ? `${kg1(last)} ${wUnit()}` : '–' }),
       el('span', { class: 'w-flex' }),
-      d != null ? el('span', { class: 'w-chg delta' + (d < 0 ? ' down' : d > 0 ? ' up' : ''), title: 'Mot samma dag veckan innan', text: dTxt }) : null),
+      d != null ? el('span', { class: 'w-chg delta' + (d < 0 ? ' down' : d > 0 ? ' up' : ''), title: 'Ändring under veckan', text: dTxt }) : null),
     // Utfall mot veckomålet (2026-11-22).
     // Snitten utskrivna (2026-11-22), som Månad: den stora siffran är senaste vägningen.
-    d != null ? ((ref) => el('p', { class: 'w-sub', text: ref }))(   // 2026-12-04: bara mot samma dag förra perioden – målstatus på Dag och Historik
-      `mot ${kg1(wd.b)} ${wUnit()} ${shortDate(wd.bk)}`) : null,
-    last == null || bw == null ? el('p', { class: 'w-sub', text: last == null ? 'Ingen vägning den här veckan än' : 'Ingen vägning veckan innan att jämföra med' }) : null,
+    periodRow(`v${isoWeek(ws)}`, d, `v${isoWeek(addDays(ws, -7))}`, d0),
+    last == null ? el('p', { class: 'w-sub', text: 'Ingen vägning den här veckan än' }) : null,
     startRow(cur[cur.length - 1]),
     // 2026-12-04: snitt 7 dagar och 4 veckor bort här (för plottrigt) – finns i Historik.
     kcalWeightChart(ws, 7));

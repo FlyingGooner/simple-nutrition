@@ -2,6 +2,7 @@
 import { periodEnergy, weekStart, addDays, dateKey, parseKey, sumN, habitDay } from '../store.js';
 import { energyStats, kcalDayLine, weekTable, sameDay } from './trend.js';
 import { kcalWeightChart, goalRow, avgRow, startRow } from './week.js';
+import { periodDelta, periodRow } from './trend.js';
 import { today, S, el, svg, stepper, stat, kcal, pct, shortDate, arrange, wOut, wUnit, dOut, dUnit, dayLetters, reasonName, isCardio } from '../ui.js';
 // (dateKey/parseKey används även av monthWeight)
 
@@ -20,7 +21,10 @@ function monthWeight(extra = null) {
   const md = lastK ? sameDay(lastK, t28, addDays(t28, -3), addDays(t28, 3))
     || sameDay(lastK, `${pm}-${String(Math.min(+lastK.slice(8), pDays)).padStart(2, '0')}`, `${pm}-01`, `${pm}-${pDays}`) : null;
   const baseK = md ? md.bk : prevK;
-  const d = md ? md.d : null;
+  // Månadens ändring (2026-12-04): sista vägningen i månaden mot sista före månaden; förra månadens likadant.
+  const mEnd0 = `${S.month}-${String(new Date(y, m, 0).getDate()).padStart(2, '0')}`;
+  const d = periodDelta(`${S.month}-01`, mEnd0), d0 = periodDelta(`${pm}-01`, `${pm}-${String(pDays).padStart(2, '0')}`);
+  const mName = (ym) => parseKey(ym + '-01').toLocaleDateString('sv-SE', { month: 'long' });
   const dTxt = d == null ? '' : d === 0 ? `±0 ${wUnit()}` : `${d > 0 ? '+' : '−'}${kg1(Math.abs(d))} ${wUnit()}`;
   const ks = [...prev, ...cur];
   let spark = el('span', { class: 'w-spark' });
@@ -43,11 +47,10 @@ function monthWeight(extra = null) {
       el('span', { class: 'w-label', text: 'Vikt' }),
       el('span', { class: 'w-now', text: lastK ? `${kg1(W(lastK))} ${wUnit()}` : '–' }),
       extra ? el('span', { class: 'w-flex' }) : spark,   // med stapeldiagram behövs ingen minikurva (2026-11-21)
-      d != null ? el('span', { class: 'w-chg delta' + (d < 0 ? ' down' : d > 0 ? ' up' : ''), title: md && md.days === 28 ? 'Mot samma veckodag 4 veckor innan' : `Mot vägningen ${md ? md.days : ''} dagar innan`, text: dTxt }) : null),
-    !lastK || d == null ? el('p', { class: 'w-sub', text: !lastK ? 'Ingen vägning den här månaden' : 'Inga vägningar förra månaden att jämföra med' }) : null,
-    // Veckomålet: takten räknas per vecka över avståndet mellan de två vägningarna.
-    d == null ? null : ((days) => { const ref = `mot ${kg1(md.b)} ${wUnit()} ${shortDate(md.bk)}`;
-      return el('p', { class: 'w-sub', text: ref }); })(md.days),   // 2026-12-04: bara mot samma dag förra perioden – målstatus på Dag och Historik
+      d != null ? el('span', { class: 'w-chg delta' + (d < 0 ? ' down' : d > 0 ? ' up' : ''), title: 'Ändring under månaden', text: dTxt }) : null),
+    !lastK ? el('p', { class: 'w-sub', text: 'Ingen vägning den här månaden' }) : null,
+    // Månaden mot förra månaden (2026-12-04): t.ex. "december −1,2 kg · november −2,0 kg".
+    periodRow(mName(S.month), d, mName(pm), d0),
     startRow(lastK),
     extra);
 }

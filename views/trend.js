@@ -192,6 +192,17 @@ export function sameDay(lastK, target, from, to) {
   return { a: W[lastK], b: W[bk], bk, d: Math.round((W[lastK] - W[bk]) * 10) / 10, days: Math.round((+parseKey(lastK) - +parseKey(bk)) / 864e5) };
 }
 // Vecka: senaste vägningen i veckan mot samma veckodag veckan innan.
+// Periodens ändring (2026-12-04): senaste vägningen i [from, to] mot senaste vägningen före from. null om någon saknas.
+export function periodDelta(from, to) {
+  const ks = Object.keys(S.state.weights).sort(), cur = ks.filter((k) => k >= from && k <= to).pop(), base = ks.filter((k) => k < from).pop();
+  return cur && base ? Math.round((S.state.weights[cur] - S.state.weights[base]) * 10) / 10 : null;
+}
+// Raden "december −1,2 kg · november −2,0 kg" (Vecka: "v49 … · v48 …").
+export function periodRow(curLbl, d1, prevLbl, d0) {
+  if (d1 == null && d0 == null) return null;
+  const dl = (d) => (d == null ? el('span', { class: 'muted', text: '–' }) : el('strong', { class: 'delta' + (d < 0 ? ' down' : d > 0 ? ' up' : ''), text: `${d === 0 ? '±0' : (d < 0 ? '−' : '+') + fmtNum(Math.abs(Math.round(wOut(d) * 10) / 10))} ${wUnit()}` }));
+  return el('p', { class: 'w-sub w-pp' }, el('span', { text: curLbl }), ' ', dl(d1), ' · ', el('span', { text: prevLbl }), ' ', dl(d0));
+}
 export function weekDelta(ws) {
   const t = today(), end = addDays(ws, 6) > t ? t : addDays(ws, 6);
   const ks = Object.keys(S.state.weights).filter((k) => k >= ws && k <= end).sort(), lastK = ks[ks.length - 1];
