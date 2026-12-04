@@ -60,7 +60,8 @@ export function goalLine(cur, actual) {
   if (!p) return null;
   const kg = (v) => `${fmtNum(r1(wOut(v)))} ${wUnit()}`, rate = (v) => `${signed(wOut(v))} ${wUnit()}/v`;
   const part = (label, value, cls) => el('span', { class: 'wg-part' + (cls ? ' ' + cls : '') }, el('span', { text: label }), ' ', el('strong', { text: value }));
-  if (p.open) return [el('p', { class: 'w-sub wg' }, part('Mål', rate(p.rate)), actual != null ? [' · ', part('senaste 4 v', rate(actual))] : null), forecastLine()];
+  // 2026-12-04 (omg. 3): bara takt – prognosraden säger redan målets takt, så "Mål …" bara när den saknas.
+  if (p.open) { const f = forecastLine(); return f && actual == null ? f : [el('p', { class: 'w-sub wg' }, part('Mål', rate(p.rate)), actual != null ? [' · ', part('senaste 4 v', rate(actual))] : null), f]; }
   if (p.auto) return forecastLine();   // målvikt utan datum: prognosraden säger redan målet
   if (p.reached) return el('p', { class: 'w-sub wg' }, part('Mål', kg(p.target)), ' · ', el('span', { class: 'goal-ok', text: 'Nått 🎉' }));
   return [el('p', { class: 'w-sub wg' },
