@@ -267,7 +267,7 @@ function weekPill() {
   // Ett piller (2026-11-22): ändringen och målet ihop, förklaringen i title.
   return el('span', { class: 'wk-pill', title: `${wd.days === 7 ? 'Mot samma dag veckan innan' : `Mot vägningen ${wd.days} dagar innan`}${g ? ` · veckomål ${g.rate < 0 ? '−' : '+'}${v(g.rate)} ${wUnit()}/v` : ''}` }, '⚖️ ',
     el('strong', { class: 'delta' + (d < 0 ? ' down' : d > 0 ? ' up' : ''), text: `${d === 0 ? '±0' : (d < 0 ? '−' : '+') + v(d)} ${wUnit()}` }),
-    g ? ` · 🎯 ${g.rate < 0 ? '−' : '+'}${v(g.rate)} ${wUnit()}/v${mark}` : ' sedan förra veckan');
+    g ? ` · 🎯 ${g.rate < 0 ? '−' : '+'}${v(g.rate)}/v${mark}`   /* kortare (omg. 5): enheten står redan på ändringen */ : ' sedan förra veckan');
 }
 // Sedan startvägningen (2026-12-03): eget piller bredvid veckans, räknat till den visade dagen.
 function startPill() {
