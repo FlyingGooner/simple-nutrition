@@ -192,7 +192,8 @@ function weightCard(ws) {
       d != null ? el('span', { class: 'w-chg delta' + (d < 0 ? ' down' : d > 0 ? ' up' : ''), title: 'Mot samma dag veckan innan', text: dTxt }) : null),
     // Utfall mot veckomålet (2026-11-22).
     // Snitten utskrivna (2026-11-22), som Månad: den stora siffran är senaste vägningen.
-    d != null ? ((ref) => (wd.days >= 3 ? goalRow(d / wd.days * 7, ref + ' · ') : null) || el('p', { class: 'w-sub', text: ref }))(`mot ${kg1(wd.b)} ${wUnit()} ${shortDate(wd.bk)}`) : null,
+    d != null ? ((ref) => el('p', { class: 'w-sub', text: ref }))(   // 2026-12-04: bara mot samma dag förra perioden – målstatus på Dag och Historik
+      `mot ${kg1(wd.b)} ${wUnit()} ${shortDate(wd.bk)}`) : null,
     last == null || bw == null ? el('p', { class: 'w-sub', text: last == null ? 'Ingen vägning den här veckan än' : 'Ingen vägning veckan innan att jämföra med' }) : null,
     startRow(cur[cur.length - 1]),
     // 2026-12-04: snitt 7 dagar och 4 veckor bort här (för plottrigt) – finns i Historik.

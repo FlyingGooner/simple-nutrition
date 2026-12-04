@@ -47,7 +47,7 @@ function monthWeight(extra = null) {
     !lastK || d == null ? el('p', { class: 'w-sub', text: !lastK ? 'Ingen vägning den här månaden' : 'Inga vägningar förra månaden att jämföra med' }) : null,
     // Veckomålet: takten räknas per vecka över avståndet mellan de två vägningarna.
     d == null ? null : ((days) => { const ref = `mot ${kg1(md.b)} ${wUnit()} ${shortDate(md.bk)}`;
-      return (days >= 3 ? goalRow(d / days * 7, ref + ' · ') : null) || el('p', { class: 'w-sub', text: ref }); })(md.days),
+      return el('p', { class: 'w-sub', text: ref }); })(md.days),   // 2026-12-04: bara mot samma dag förra perioden – målstatus på Dag och Historik
     startRow(lastK),
     extra);
 }
