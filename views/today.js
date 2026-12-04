@@ -262,7 +262,7 @@ function weekPill() {
   const wd = k && k >= addDays(S.current, -6) ? sameDay(k, addDays(k, -7), addDays(weekStart(k), -7), addDays(weekStart(k), -1)) : null;
   if (!wd) return null;
   const d = wd.d, p = weightPlan(S.state.wgoal, currentWeight(S.state), today()), g = p && !p.reached ? p : null;
-  const v = (x) => fmtNum(Math.round(wOut(Math.abs(x)) * 10) / 10), off = g ? d - g.rate : 0;
+  const v = (x) => fmtNum(Math.round(wOut(Math.abs(x)) * 10) / 10), off = g ? d / wd.days * 7 - g.rate : 0;   // per vecka, som Vecka (2026-12-04)
   const mark = !g ? '' : Math.abs(off) < 0.05 || off * Math.sign(g.rate) > 0 ? ' ✅ nått' : ` 🟠 ${v(off)} kvar`;   // tydligt (2026-12-04)
   // Ett piller (2026-11-22): ändringen och målet ihop, förklaringen i title.
   return el('span', { class: 'wk-pill', title: `${wd.days === 7 ? 'Mot samma dag veckan innan' : `Mot vägningen ${wd.days} dagar innan`}${g ? ` · veckomål ${g.rate < 0 ? '−' : '+'}${v(g.rate)} ${wUnit()}/v` : ''}` }, '⚖️ ',
