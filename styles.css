@@ -936,3 +936,6 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; u
 /* Med startpillret: pillerraden under pilarna över hela bredden, så att båda får plats på en rad. */
 .day-head:has(.st-pill) .stepper > .icon { grid-row: 1; }
 .day-head .streak:has(> .st-pill) { grid-column: 1 / -1; grid-row: 2; margin-top: 8px; }
+/* Mindre plottrigt (2026-12-04, omg. 1): bara den första måltiden som behöver fyllas i får orange ram. */
+.meals .meal-need ~ .meal-need { box-shadow: none; }
+.meals .meal-need ~ .meal-need .meal-food > summary { box-shadow: none; }
