@@ -939,3 +939,4 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; u
 /* Mindre plottrigt (2026-12-04, omg. 1): bara den första måltiden som behöver fyllas i får orange ram. */
 .meals .meal-need ~ .meal-need { box-shadow: none; }
 .meals .meal-need ~ .meal-need .meal-food > summary { box-shadow: none; }
+.stats.stats3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }   /* Vecka: följsamhet · följde · fusk (2026-12-04) */

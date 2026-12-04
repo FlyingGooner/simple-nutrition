@@ -202,10 +202,12 @@ function habitCard(ws) {
   const h = habitWeek(S.state, ws);
   const reasons = Object.entries(h.reasons).sort((a, b) => b[1] - a[1]).slice(0, 3);
   return el('section', { class: 'card' },
-    el('div', { class: 'stats' },
+    el('div', { class: 'stats stats3' },
       stat(pct(h.ratio), 'följsamhet'),
+      stat(`${h.followed}`, '✅ följde'),
       stat(`${h.cheat + h.extraCheat}`, '🍰 fusk', h.extraCheat ? ` (${h.extraCheat} extra)` : '')),
-    el('p', { class: 'muted small center', text: `✅ ${h.followed} följde · ⏭️ ${h.skipped} hoppade över` }),
+    // 2026-12-04 (omg. 4): följde in bland talen; ⏭️ bara när någon måltid hoppades över.
+    h.skipped ? el('p', { class: 'muted small center', text: `⏭️ ${h.skipped} hoppade över` }) : null,
     // En rad (2026-11-21): vanligaste orsaker i stället för rubrik + lista.
     reasons.length ? el('p', { class: 'muted small center', text: `Vanligaste orsak: ${reasons.map(([id, n]) => `${reasonName(id)} (${n})`).join(', ')}` }) : null);
 }
@@ -227,7 +229,7 @@ export function viewWeek(ws = S.week) {
     weight: () => weightCard(ws),
     habits: () => habitCard(ws),
     days: () => el('section', { class: 'card' }, el('h2', { text: 'Dag för dag' }), dayTable(ws, st),
-      el('p', { class: 'muted small', text: 'Små tal: mot samma dag förra veckan · ○ räknas inte · ⏳ idag, räknas när dagen är slut' })),
+      el('p', { class: 'muted small', text: 'Små tal = mot förra veckan · ○ räknas inte · ⏳ idag' })),
     training: () => trainingCard(ws),
     // Kortet Kalorier borttaget (2026-11-22): snittet står i diagrammet under Vikt.
     }),
