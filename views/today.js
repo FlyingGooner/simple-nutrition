@@ -255,6 +255,8 @@ export function openWeightDialog(onSave) {
 
 // Veckans snitt mot veckan innan (2026-11-22): kompakt pill i dagrubriken – grönt ner, rött upp; med viktmål ✅/🚀/⚠️.
 // Mot samma dag veckan innan (2026-11-23): visade dagens vikt (eller senaste före) mot vägningen 7 dagar tidigare; saknas den, veckosnitten.
+// Rutor under datumet (2026-12-04): värdet stort, förklaringen liten under – delar bredden lika.
+const headTile = (val, lbl, title) => el('div', { class: 'h-tile', title }, el('span', { class: 'h-val' }, val), el('span', { class: 'h-lbl', text: lbl }));
 function weekPill() {
   const ks = Object.keys(S.state.weights).filter((k) => k <= S.current).sort(), k = ks[ks.length - 1];
   // 2026-11-24: allt räknas från den visade dagen (förut föll den tillbaka på dagens vecka när man bläddrat bakåt).
@@ -264,7 +266,11 @@ function weekPill() {
   const d = wd.d, p = weightPlan(S.state.wgoal, currentWeight(S.state), today()), g = p && !p.reached ? p : null;
   const v = (x) => fmtNum(Math.round(wOut(Math.abs(x)) * 10) / 10), off = g ? d / wd.days * 7 - g.rate : 0;   // per vecka, som Vecka (2026-12-04)
   const mark = !g ? '' : Math.abs(off) < 0.05 || off * Math.sign(g.rate) > 0 ? ' ✅ nått' : ` 🟠 ${v(off)} kvar`;   // tydligt (2026-12-04)
-  // Ett piller (2026-11-22): ändringen och målet ihop, förklaringen i title.
+  // Ruta (2026-12-04, bättre yta): ändringen stort med ✅/🟠, målet och vad som saknas under.
+  const ok = g && (Math.abs(off) < 0.05 || off * Math.sign(g.rate) > 0);
+  return headTile([el('strong', { class: 'delta' + (d < 0 ? ' down' : d > 0 ? ' up' : ''), text: `${d === 0 ? '±0' : (d < 0 ? '−' : '+') + v(d)} ${wUnit()}` }), g ? (ok ? ' ✅' : ' 🟠') : null],
+    g ? `⚖️ vecka · mål ${g.rate < 0 ? '−' : '+'}${v(g.rate)}${ok ? '' : ` · ${v(off)} kvar`}` : '⚖️ mot förra veckan',
+    `${wd.days === 7 ? 'Mot samma dag veckan innan' : `Mot vägningen ${wd.days} dagar innan`}${g ? ` · veckomål ${g.rate < 0 ? '−' : '+'}${v(g.rate)} ${wUnit()}/v` : ''}`);
   return el('span', { class: 'wk-pill', title: `${wd.days === 7 ? 'Mot samma dag veckan innan' : `Mot vägningen ${wd.days} dagar innan`}${g ? ` · veckomål ${g.rate < 0 ? '−' : '+'}${v(g.rate)} ${wUnit()}/v` : ''}` }, '⚖️ ',
     el('strong', { class: 'delta' + (d < 0 ? ' down' : d > 0 ? ' up' : ''), text: `${d === 0 ? '±0' : (d < 0 ? '−' : '+') + v(d)} ${wUnit()}` }),
     g ? ` · 🎯 ${g.rate < 0 ? '−' : '+'}${v(g.rate)}/v${mark}`   /* kortare (omg. 5): enheten står redan på ändringen */ : ' sedan förra veckan');
@@ -275,6 +281,8 @@ function startPill() {
   if (!r) return null;
   const v = (x) => fmtNum(Math.round(wOut(Math.abs(x)) * 10) / 10);
   // Kompakt, till vänster om veckans piller (2026-12-03): 🏁 startdatum och ändringen sedan dess.
+  return headTile(el('strong', { class: 'delta' + (r.d < 0 ? ' down' : r.d > 0 ? ' up' : ''), text: `${r.d === 0 ? '±0' : (r.d < 0 ? '−' : '+') + v(r.d)} ${wUnit()}` }),
+    `🏁 sedan ${shortDate(r.s)}`, `Mot startvägningen ${v(r.w0)} ${wUnit()}`);
   return el('span', { class: 'wk-pill st-pill', title: `Mot startvägningen ${v(r.w0)} ${wUnit()}` }, `🏁 ${shortDate(r.s)} `,
     el('strong', { class: 'delta' + (r.d < 0 ? ' down' : r.d > 0 ? ' up' : ''), text: `${r.d === 0 ? '±0' : (r.d < 0 ? '−' : '+') + v(r.d)} ${wUnit()}` }));
 }
@@ -292,8 +300,9 @@ export function viewToday() {
     el('div', { class: 'card day-head' },
     stepper('Byt dag', ['prev', 'Föregående dag'], 'today', ['next', 'Nästa dag'], isToday,
       isToday ? [el('span', { class: 'today-badge', text: 'IDAG' }), dateTitle(S.current)] : dateTitle(S.current), null, isToday ? '' : 'not-today'),
-    el('div', { class: 'streak' }, st ? el('span', { title: 'Lyckade dagar i rad', text: `🔥 ${st} ${st === 1 ? 'dag' : 'dagar'}` }) : null,
-      startPill(), weekPill(),   // 2026-11-24; start till vänster (2026-12-03): även när man bläddrat, räknat från den visade dagen
+    el('div', { class: 'h-tiles' }, st ? headTile(el('strong', { text: `🔥 ${st}` }), st === 1 ? 'dag i rad' : 'dagar i rad', 'Lyckade dagar i rad') : null,
+      startPill(), weekPill()),
+    el('div', { class: 'streak' },   // 2026-11-24; start till vänster (2026-12-03): även när man bläddrat, räknat från den visade dagen
       isToday ? null : el('button', { class: 'link back-today', 'data-act': 'today', text: '↩ Till idag' })),
     isToday ? headGoal(posts) : (headShown = false, null)),
     ...arrange('today', {

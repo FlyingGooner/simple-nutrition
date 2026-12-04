@@ -953,3 +953,12 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; u
 /* Utan träningskolumn (omg. 3): Dag, Vanor, Vikt, kcal – vikt och kcal högerställda. */
 .day-table.no-train th:nth-child(3), .day-table.no-train td:nth-child(3) { text-align: right; padding-left: 0; width: auto; }
 .day-table.no-train th:nth-child(4), .day-table.no-train td:nth-child(4) { width: 28%; }
+/* Dagrubriken (2026-12-04): rutor under datumet över hela bredden i stället för piller som bröts. */
+.day-head .h-tiles { grid-column: 1 / -1; grid-row: 2; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; margin-top: 10px; }
+.day-head:has(.h-tiles > *) .stepper > .icon { grid-row: 1; }
+.day-head .h-tiles:empty { display: none; }
+.day-head .streak { grid-column: 1 / -1; grid-row: 3; }
+.day-head .streak:empty { display: none; }
+.h-tile { display: grid; justify-items: center; align-content: center; gap: 2px; padding: 8px 4px; border-radius: var(--r-md); background: var(--surface-container-high); text-align: center; min-width: 0; }
+.h-val { font-size: 1.05rem; white-space: nowrap; }
+.h-lbl { font-size: .6875rem; line-height: 1.25; color: var(--muted); }
