@@ -49,7 +49,6 @@ function monthWeight(extra = null) {
     d == null ? null : ((days) => { const ref = `mot ${kg1(md.b)} ${wUnit()} ${shortDate(md.bk)}`;
       return (days >= 3 ? goalRow(d / days * 7, ref + ' · ') : null) || el('p', { class: 'w-sub', text: ref }); })(md.days),
     startRow(lastK),
-    avgRow(cur.map(W), prev.map(W), 'Månadssnitt', 'förra månaden'),
     extra);
 }
 

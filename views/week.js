@@ -97,7 +97,8 @@ export function kcalWeightChart(from, n = 7) {
   // Äldre perioder (2026-11-26): ankaret får ligga upp till 21 dagar före; första vägningen bakåt som ger en prognos (minst 3 vägningar på 14 dagar) används.
   let before = null;
   // Bara med tätt underlag (2026-11-26): ankare högst 7 dagar före och minst 3 vägningar på 14 dagar – glesa vägningar gav en missvisande linje över en hel månad.
-  for (let i = -1; li >= 0 && i >= -7 && !before; i--) if (S.state.weights[addDays(from, i)] != null) before = project(i, 0, false);
+  // Bort (2026-12-04, för plottrigt): linjen "prognosen när perioden började".
+  for (let i = -1; false && li >= 0 && i >= -7 && !before; i--) if (S.state.weights[addDays(from, i)] != null) before = project(i, 0, false);
   const ws_ = kg.filter((x) => x != null).concat(proj ? proj.pts.map((p) => p[1]) : [], before ? before.pts.map((p) => p[1]) : []), lo = Math.min(...ws_) - 0.3, hi = Math.max(...ws_) + 0.3;
   const Yw = (v) => top + 6 + (hi - v) / (hi - lo || 1) * (bot - top - 12);
   const pts = kg.map((v, i) => (v == null ? null : [i * cw + cw / 2, Yw(v)])).filter(Boolean);
@@ -193,7 +194,7 @@ function weightCard(ws) {
     d != null ? ((ref) => (wd.days >= 3 ? goalRow(d / wd.days * 7, ref + ' · ') : null) || el('p', { class: 'w-sub', text: ref }))(`mot ${kg1(wd.b)} ${wUnit()} ${shortDate(wd.bk)}`) : null,
     last == null || bw == null ? el('p', { class: 'w-sub', text: last == null ? 'Ingen vägning den här veckan än' : 'Ingen vägning veckan innan att jämföra med' }) : null,
     startRow(cur[cur.length - 1]),
-    ...rollingRows(ws),
+    // 2026-12-04: snitt 7 dagar och 4 veckor bort här (för plottrigt) – finns i Historik.
     kcalWeightChart(ws, 7));
 }
 

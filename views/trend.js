@@ -7,8 +7,10 @@ export function startRow(upto) {
   const r = upto ? sinceStart(S.state, upto) : null;
   if (!r) return null;
   const v = (x) => fmtNum(Math.round(wOut(Math.abs(x)) * 10) / 10);
-  return el('p', { class: 'w-sub w-start' }, `🏁 sedan start ${shortDate(r.s)} (${wOut(r.w0).toLocaleString("sv-SE", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ${wUnit()}): `,
-    el('strong', { class: 'delta' + (r.d < 0 ? ' down' : r.d > 0 ? ' up' : ''), text: `${r.d === 0 ? '±0' : (r.d < 0 ? '−' : '+') + v(r.d)} ${wUnit()}` }));
+  // Kortare (2026-12-04): 🏁 ändringen sedan start och datumet.
+  return el('p', { class: 'w-sub w-start' }, '🏁 ',
+    el('strong', { class: 'delta' + (r.d < 0 ? ' down' : r.d > 0 ? ' up' : ''), text: `${r.d === 0 ? '±0' : (r.d < 0 ? '−' : '+') + v(r.d)} ${wUnit()}` }),
+    ` sedan start ${shortDate(r.s)}`);
 }
 // 7-day average of the weights in [k-6, k], or null.
 export const avg7 = (k) => avg7Of(S.state.weights, k);

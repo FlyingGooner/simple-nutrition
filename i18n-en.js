@@ -393,6 +393,7 @@ I18N.add({
   [/^🏁 sedan start (.+) \(([\d,.]+) (kg|lb)\):$/, '🏁 since start $1 ($2 $3):'],   // 2026-12-03
   [/^Mot startvägningen ([\d,.]+) (kg|lb)$/, 'Vs the starting weigh-in $1 $2'],
   [/^Start (\d+\/\d+): ([\d,.]+) (kg|lb)$/, 'Start $1: $2 $3'],
+  [/^sedan start (\d+\/\d+)$/, 'since start $1'],
   [/^7-dagars medel · sedan start (.+)$/, '7-day average · since start $1'],
   [/^Start (\d+\/\d+) sparad$/, 'Start $1 saved'],
   [/^([\d,.]+) (kg|lb) (\d+\/\d+)$/, '$1 $2 $3'],
