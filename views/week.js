@@ -8,14 +8,16 @@ import { today, S, el, svg, stepper, stat, kcal, shortDate, pct, reasonName, goa
 function dayTable(ws, st) {
   const h = habitWeek(S.state, ws), thr = S.state.settings.successThreshold;
   const cls = (r) => (r == null ? '' : r >= thr ? 'good-t' : r >= 0.5 ? 'mid-t' : 'low-t');
-  return el('table', { class: 'wk-table day-table' },
-    el('thead', {}, el('tr', {}, ['Dag', 'Vanor', 'Träning', 'Vikt', 'kcal'].map((t) => el('th', { text: t })))),
+  // Omg. 3 (2026-12-04): kolumnen Träning bara när veckan har pass.
+  const tr = st.days.some((d) => (S.state.workouts[d.k] || []).length);
+  return el('table', { class: 'wk-table day-table' + (tr ? '' : ' no-train') },
+    el('thead', {}, el('tr', {}, ['Dag', 'Vanor', tr ? 'Träning' : null, 'Vikt', 'kcal'].filter(Boolean).map((t) => el('th', { text: t })))),
     el('tbody', {}, st.days.map((d, i) => {
       const r = h.days[i]?.ratio ?? null, w = S.state.workouts[d.k] || [];
       return el('tr', { 'data-act': 'goto', 'data-val': d.k, class: d.k === today() ? 'is-today' : '', tabindex: '0', role: 'link', 'aria-label': `Öppna ${shortDate(d.k)}` },
         el('td', { class: 'wk-open', text: DAYS2[i] }),
         el('td', { class: cls(r), text: r == null ? '–' : pct(r) }),
-        el('td', { class: 'dt-train', text: w.length ? '🏋️ ' + w.map(sessionText).join(', ') : '–' }),
+        !tr ? null : el('td', { class: 'dt-train', text: w.length ? '🏋️ ' + w.map(sessionText).join(', ') : '–' }),
         el('td', {}, S.state.weights[d.k] != null ? fmtNum(Math.round(wOut(S.state.weights[d.k]) * 10) / 10) : '–', vsLast(d.k)),   // vikten tillbaka (2026-11-21)
         // Vanor men ingen mat (2026-11-21): tydligt att dagen inte räknas.
         // Idag (2026-11-21): pågår, räknas när dagen är slut – markeras med … i stället för ○.
