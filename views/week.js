@@ -127,7 +127,7 @@ export function kcalWeightChart(from, n = 7) {
     el('p', { class: 'kw-legend' },
       el('span', { class: 'lg-item' }, el('span', { class: 'lg-bar' }), el('span', { text: ((ok) => ok.length ? `ätit i snitt ${kcal(ok.reduce((x, y) => x + y, 0) / ok.length)} kcal/dag` : 'kcal per dag')(kc.filter((v, i) => v && dayCheck(S.state, days[i], t).ok)) })),   // snittet för klara dagar (2026-11-22)
       // Ljus stapel (2026-11-22): idag eller en dag som saknar måltider räknas inte än.
-      kc.some((v, i) => v && !dayCheck(S.state, days[i], t).ok) ? el('span', { class: 'lg-item' }, el('span', { class: 'lg-bar inc' }), el('span', { text: 'dag som inte är klar (räknas inte i snittet)' })) : null,
+      // 2026-12-04 (omg. 2): raden för ej klar dag bort – den ljusa stapeln förklaras i Hjälp.
       goal ? el('span', { class: 'lg-item' }, el('span', { class: 'lg-goal' }), el('span', { text: `🎯 mål ≈ ${kcal(goal)} kcal/dag` }))
         : ref ? el('span', { class: 'lg-item' }, el('span', { class: 'lg-ref' }), el('span', { text: `håller vikten ≈ ${kcal(ref)} kcal/dag` })) : null,
       proj ? el('span', { class: 'lg-item' }, el('span', { class: 'lg-proj' }), el('span', { text: `vikt ${shortDate(days[n - 1])} om trenden håller: ${fmtNum(r1(wOut(proj.v1)))} ${wUnit()}` })) : null,
