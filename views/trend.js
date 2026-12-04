@@ -221,20 +221,23 @@ export function weekTable(wsList) {
   const list = rows.filter((r) => r.st.logged || r.h.count || r.w != null || weekSessions(r.ws).all).reverse();
   const kd = (ws) => { const pe = periodEnergy(S.state, ws, addDays(ws, 6), today()); return pe.logged ? pe.kcal / pe.logged : null; };
   if (!list.length) return el('section', { class: 'card' }, el('h2', { text: 'Vecka för vecka' }), el('p', { class: 'muted small', text: 'Inget loggat de här veckorna.' }));
+  // Omg. 4 (2026-12-04): kolumner som bara skulle visa – döljs; ± = veckans ändring som i Vecka (sista vägningen mot sista före veckan).
+  const hab = list.some((r) => r.h.count || r.h.extraCheat), kc = list.some((r) => kd(r.ws) != null);
+  const trn = list.some((r) => weekSessions(r.ws).all || goals(r.ws).some((x) => x.key === 'workoutGoal'));
   return el('section', { class: 'card' }, el('h2', { text: 'Vecka för vecka' }),
     el('table', { class: 'wk-table' },
-      el('thead', {}, el('tr', {}, [self.I18N?.lang() === 'en' ? 'wk' : 'v', 'Vikt', '±', '✅', '🍰', '🏋️', 'kcal/d'].map((h) => el('th', { scope: 'col', text: h })))),
+      el('thead', {}, el('tr', {}, [self.I18N?.lang() === 'en' ? 'wk' : 'v', 'Vikt', '±', hab && '✅', hab && '🍰', trn && '🏋️', kc && 'kcal/d'].filter(Boolean).map((h) => el('th', { scope: 'col', text: h })))),
       el('tbody', {}, list.map((r) => {
         return el('tr', { 'data-act': 'openweek', 'data-val': r.ws },
           el('td', {}, el('button', { class: 'link wk-open', 'data-act': 'openweek', 'data-val': r.ws, text: String(isoWeek(r.ws)) }), r.cur ? ' •' : null),
           el('td', { text: r.w != null ? wOut(r.w).toLocaleString('sv-SE', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : '–' }),
-          el('td', {}, r.wd ? el('span', { class: 'delta' + (r1(wOut(r.wd.d)) < 0 ? ' down' : r1(wOut(r.wd.d)) > 0 ? ' up' : ''), text: signed(wOut(r.wd.d)) }) : '–'),
-          el('td', { class: r.h.ratio == null ? '' : r.h.ratio >= S.state.settings.successThreshold ? 'good-t' : r.h.ratio >= 0.5 ? 'mid-t' : 'low-t', text: pct(r.h.ratio) }),
-          el('td', { text: r.h.count || r.h.extraCheat ? String(r.h.cheat + r.h.extraCheat) : '–' }),
-          el('td', { text: (() => { const g = goals(r.ws).find((x) => x.key === 'workoutGoal'); const n = weekSessions(r.ws).all; return g ? `${n}/${g.goal}` : n ? String(n) : '–'; })() }),
+          ((pd) => el('td', {}, pd != null ? el('span', { class: 'delta' + (r1(wOut(pd)) < 0 ? ' down' : r1(wOut(pd)) > 0 ? ' up' : ''), text: signed(wOut(pd)) }) : '–'))(periodDelta(r.ws, addDays(r.ws, 6))),
+          !hab ? null : el('td', { class: r.h.ratio == null ? '' : r.h.ratio >= S.state.settings.successThreshold ? 'good-t' : r.h.ratio >= 0.5 ? 'mid-t' : 'low-t', text: pct(r.h.ratio) }),
+          !hab ? null : el('td', { text: r.h.count || r.h.extraCheat ? String(r.h.cheat + r.h.extraCheat) : '–' }),
+          !trn ? null : el('td', { text: (() => { const g = goals(r.ws).find((x) => x.key === 'workoutGoal'); const n = weekSessions(r.ws).all; return g ? `${n}/${g.goal}` : n ? String(n) : '–'; })() }),
           // kcal/d mot veckan innan (2026-11-23), som Dag för dag: liten siffra, mer = rött.
           (() => { const a = kd(r.ws), b = kd(addDays(r.ws, -7)), d = a != null && b != null ? Math.round(a) - Math.round(b) : null;
-            return el('td', {}, a != null ? kcal(a) : '–', d == null ? null : vsChip(d, signedK(d))); })());   // kompletta dagar
+            return !kc ? null : el('td', {}, a != null ? kcal(a) : '–', d == null ? null : vsChip(d, signedK(d))); })());   // kompletta dagar
       }))));
 }
 
