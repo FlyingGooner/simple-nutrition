@@ -173,9 +173,10 @@ export function energyStats(from, to) {
 function aheadTiles() {
   const t = weightTrend(S.state, today());
   if (!t.ready) return null;
-  // En rad (städning 2026-11-21): "Om trenden håller: 1 mån 109,9 · 3 mån 105,7 · 6 mån 99,4"
-  return el('p', { class: 'w-sub ahead' }, el('span', { text: 'Om trenden håller:' }),
-    t.ahead.map(([m, v], i) => [i ? ' ·' : '', ' ', el('span', { text: `${m} mån` }), ' ', el('strong', { text: `${t.target != null && Math.abs(v - t.target) < 0.05 ? '🎯 ' : ''}${fmtNum(r1(wOut(v)))}` })]));
+  // Tre rutor (omg. 2, 2026-12-04) i stället för en rad som bröts: rubrik och 1/3/6 mån.
+  return el('div', { class: 'ahead' }, el('p', { class: 'w-sub', text: 'Om trenden håller' }),
+    el('div', { class: 'gw-weeks' }, t.ahead.map(([m, v]) => el('div', { class: 'gw-w' }, el('span', { class: 'gw-n', text: `${m} mån` }),
+      el('strong', { text: `${t.target != null && Math.abs(v - t.target) < 0.05 ? '🎯 ' : ''}${fmtNum(r1(wOut(v)))} ${wUnit()}` })))));
 }
 
 
