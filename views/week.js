@@ -141,7 +141,8 @@ export function goalRow(d, pre = 'snitt mot förra veckan · ') {   // pre: vad 
   // Förenklad igen (2026-11-22): bara målet och ✓ när veckans ändring når det – ändringen själv står redan stort bredvid.
   const v = (x) => fmtNum(Math.round(wOut(Math.abs(x)) * 10) / 10), off = d - p.rate, ok = Math.abs(off) < 0.05 || off * Math.sign(p.rate) > 0;
   return el('p', { class: 'w-sub w-goal' }, pre, el('span', { class: 'nowrap' }, `🎯 ${p.rate < 0 ? '−' : '+'}${v(p.rate)} ${wUnit()}/v `,   // bryts som en enhet
-    el('span', { class: ok ? 'kd-down' : 'wg-behind', text: ok ? '🟢' : '🟠' })));
+    // Tydligt (2026-12-04): "✅ nått" eller "🟠 0,2 kg kvar" i stället för bara en prick.
+    el('span', { class: ok ? 'kd-down' : 'wg-behind', text: ok ? '✅ nått' : `🟠 ${v(off)} ${wUnit()} kvar` })));
 }
 
 // Snittet för perioden mot perioden innan (2026-11-29): "Veckosnitt 111,8 kg · −0,2 mot förra veckan · 6 av 7 dagar lägre".
