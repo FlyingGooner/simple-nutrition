@@ -202,7 +202,7 @@ export function periodDelta(from, to) {
 export function periodRow(curLbl, d1, prevLbl, d0) {
   if (d1 == null && d0 == null) return null;
   const dl = (d) => (d == null ? el('span', { class: 'muted', text: '–' }) : el('strong', { class: 'delta' + (d < 0 ? ' down' : d > 0 ? ' up' : ''), text: `${d === 0 ? '±0' : (d < 0 ? '−' : '+') + fmtNum(Math.abs(Math.round(wOut(d) * 10) / 10))} ${wUnit()}` }));
-  return el('p', { class: 'w-sub w-pp' }, el('span', { text: curLbl }), ' ', dl(d1), ' · ', el('span', { text: prevLbl }), ' ', dl(d0));
+  return el('p', { class: 'w-sub w-pp' }, el('span', { text: curLbl }), ' ', dl(d1), ...(d0 == null ? [] : [' · ', el('span', { text: prevLbl }), ' ', dl(d0)]));   // utan "oktober –"
 }
 export function weekDelta(ws) {
   const t = today(), end = addDays(ws, 6) > t ? t : addDays(ws, 6);

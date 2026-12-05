@@ -47,7 +47,7 @@ function monthWeight(extra = null) {
       el('span', { class: 'w-label', text: 'Vikt' }),
       el('span', { class: 'w-now', text: lastK ? `${kg1(W(lastK))} ${wUnit()}` : '–' }),
       extra ? el('span', { class: 'w-flex' }) : spark,   // med stapeldiagram behövs ingen minikurva (2026-11-21)
-      d != null ? el('span', { class: 'w-chg delta' + (d < 0 ? ' down' : d > 0 ? ' up' : ''), title: 'Ändring under månaden', text: dTxt }) : null),
+    ),  // omg. 1 (2026-12-05): ändringen står redan i raden under
     !lastK ? el('p', { class: 'w-sub', text: 'Ingen vägning den här månaden' }) : null,
     // Månaden mot förra månaden (2026-12-04): t.ex. "december −1,2 kg · november −2,0 kg".
     periodRow(mName(S.month), d, mName(pm), d0),

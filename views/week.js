@@ -191,8 +191,7 @@ function weightCard(ws) {
     el('div', { class: 'w-row' },
       el('span', { class: 'w-label', text: 'Vikt' }),
       el('span', { class: 'w-now', text: last != null ? `${kg1(last)} ${wUnit()}` : '–' }),
-      el('span', { class: 'w-flex' }),
-      d != null ? el('span', { class: 'w-chg delta' + (d < 0 ? ' down' : d > 0 ? ' up' : ''), title: 'Ändring under veckan', text: dTxt }) : null),
+      el('span', { class: 'w-flex' })),  // omg. 1 (2026-12-05): ändringen står redan i raden under
     // Utfall mot veckomålet (2026-11-22).
     // Snitten utskrivna (2026-11-22), som Månad: den stora siffran är senaste vägningen.
     periodRow(`v${isoWeek(ws)}`, d, `v${isoWeek(addDays(ws, -7))}`, d0),
