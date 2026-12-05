@@ -203,6 +203,7 @@ function weightCard(ws) {
 
 function habitCard(ws) {
   const h = habitWeek(S.state, ws);
+  if (h.ratio == null && !h.followed && !h.cheat && !h.extraCheat && !h.skipped) return null;   // omg. 2 (2026-12-05): tomt kort bort
   const reasons = Object.entries(h.reasons).sort((a, b) => b[1] - a[1]).slice(0, 3);
   return el('section', { class: 'card' },
     el('div', { class: 'stats stats3' },
