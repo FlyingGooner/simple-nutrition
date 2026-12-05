@@ -129,7 +129,8 @@ export function kcalWeightChart(from, n = 7) {
     // Förenklad (2026-11-22): bara staplar och målraden; utan viktmål raden för håller vikten.
     // Tydligare (2026-12-03): en rad per förklaring, hela meningar.
     el('p', { class: 'kw-legend' },
-      el('span', { class: 'lg-item' }, el('span', { class: 'lg-bar' }), el('span', { text: ((ok) => ok.length ? `ätit i snitt ${kcal(ok.reduce((x, y) => x + y, 0) / ok.length)} kcal/dag` : 'kcal per dag')(kc.filter((v, i) => v && dayCheck(S.state, days[i], t).ok)) })),   // snittet för klara dagar (2026-11-22)
+      // Omg. 8 (2026-12-05): utan klara matdagar ingen stapelrad ("kcal per dag" sa inget).
+      ((ok) => ok.length ? el('span', { class: 'lg-item' }, el('span', { class: 'lg-bar' }), el('span', { text: `ätit i snitt ${kcal(ok.reduce((x, y) => x + y, 0) / ok.length)} kcal/dag` })) : null)(kc.filter((v, i) => v && dayCheck(S.state, days[i], t).ok)),   // snittet för klara dagar (2026-11-22)
       // Ljus stapel (2026-11-22): idag eller en dag som saknar måltider räknas inte än.
       // 2026-12-04 (omg. 2): raden för ej klar dag bort – den ljusa stapeln förklaras i Hjälp.
       goal ? el('span', { class: 'lg-item' }, el('span', { class: 'lg-goal' }), el('span', { text: `🎯 mål ≈ ${kcal(goal)} kcal/dag` }))
