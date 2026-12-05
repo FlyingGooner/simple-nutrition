@@ -969,3 +969,6 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; u
 .day-table.no-train th:nth-child(2) { width: 19%; }
 .day-table.no-train th:nth-child(3), .day-table.no-train th:nth-child(4) { width: 33%; }
 .day-table.no-train td:nth-child(2), .day-table.no-train th:nth-child(2) { text-align: center; }
+/* Utan vanekolumn (omg. 3, 2026-12-05): Dag till vänster, resten högerställt i lika breda kolumner. */
+.wk-table.day-table.no-hab th:nth-child(n), .wk-table.day-table.no-hab td:nth-child(n) { width: auto; text-align: right; }
+.wk-table.day-table.no-hab th:first-child, .wk-table.day-table.no-hab td:first-child { width: 22%; text-align: left; }

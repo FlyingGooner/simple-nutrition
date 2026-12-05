@@ -10,13 +10,15 @@ function dayTable(ws, st) {
   const cls = (r) => (r == null ? '' : r >= thr ? 'good-t' : r >= 0.5 ? 'mid-t' : 'low-t');
   // Omg. 3 (2026-12-04): kolumnen Träning bara när veckan har pass.
   const tr = st.days.some((d) => (S.state.workouts[d.k] || []).length);
-  return el('table', { class: 'wk-table day-table' + (tr ? '' : ' no-train') },
-    el('thead', {}, el('tr', {}, ['Dag', 'Vanor', tr ? 'Träning' : null, 'Vikt', 'kcal'].filter(Boolean).map((t) => el('th', { text: t })))),
+  // Omg. 3 (2026-12-05): kolumnen Vanor bara när veckan har vanor.
+  const hb = h.days.some((x) => x?.ratio != null);
+  return el('table', { class: 'wk-table day-table' + (tr ? '' : ' no-train') + (hb ? '' : ' no-hab') },
+    el('thead', {}, el('tr', {}, ['Dag', hb ? 'Vanor' : null, tr ? 'Träning' : null, 'Vikt', 'kcal'].filter(Boolean).map((t) => el('th', { text: t })))),
     el('tbody', {}, st.days.map((d, i) => {
       const r = h.days[i]?.ratio ?? null, w = S.state.workouts[d.k] || [];
       return el('tr', { 'data-act': 'goto', 'data-val': d.k, class: d.k === today() ? 'is-today' : '', tabindex: '0', role: 'link', 'aria-label': `Öppna ${shortDate(d.k)}` },
         el('td', { class: 'wk-open', text: DAYS2[i] }),
-        el('td', { class: cls(r), text: r == null ? '–' : pct(r) }),
+        !hb ? null : el('td', { class: cls(r), text: r == null ? '–' : pct(r) }),
         !tr ? null : el('td', { class: 'dt-train', text: w.length ? '🏋️ ' + w.map(sessionText).join(', ') : '–' }),
         el('td', {}, S.state.weights[d.k] != null ? fmtNum(Math.round(wOut(S.state.weights[d.k]) * 10) / 10) : '–', vsLast(d.k)),   // vikten tillbaka (2026-11-21)
         // Vanor men ingen mat (2026-11-21): tydligt att dagen inte räknas.
