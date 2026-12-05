@@ -30,12 +30,13 @@ function summaryCard() {
     el('details', { class: 'day-sum', 'data-sec': sec, open: setOpen.has(sec) && !!any, 'aria-label': 'Dagens kalorier' },
     el('summary', {}, headShown ? null : el('div', { class: 'sum-top' },
       el('span', { class: 'sum-big' }, el('strong', { text: kcal(n[0]) }), has ? ` / ${kcal(g.kcal)} kcal` : ' kcal idag'),
-      has ? el('span', { class: 'sum-left' + (over ? ' over' : ''), text: over ? `${kcal(-left)} över` : `${kcal(left)} kvar` })
+      has && posts.length ? el('span', { class: 'sum-left' + (over ? ' over' : ''), text: over ? `${kcal(-left)} över` : `${kcal(left)} kvar` })
         : any ? el('span', { class: 'sum-more', text: posts.length ? 'Allt du ätit ▾' : 'Mer ▾' }) : null),   // 2026-11-21: på samma rad, lägre kort
     has ? svg('svg', { class: 'kbar', viewBox: '0 0 100 6', preserveAspectRatio: 'none', 'aria-hidden': 'true' },
       svg('rect', { class: 'kbar-bg', x: 0, y: 0, width: 100, height: 6, rx: 2 }),
       svg('rect', { class: 'kbar-fill' + (over ? ' over' : ''), x: 0, y: 0, width: Math.round(Math.min(1, n[0] / g.kcal) * 1000) / 10, height: 6, rx: 2 })) : null,
-    el('p', { class: 'macros' }, macro('Protein', n[1], g.prot), ' · ', macro('Kolh.', n[2], g.kolh),   // 2026-11-27: sparade makromål syns igen
+    // Omg. 5 (2026-12-05): ingen mat än → inga nollor och inget "kvar" (samma tal som målet).
+    !posts.length ? null : el('p', { class: 'macros' }, macro('Protein', n[1], g.prot), ' · ', macro('Kolh.', n[2], g.kolh),   // 2026-11-27: sparade makromål syns igen
       ' · ', macro('Fett', n[3])),
     any && (has || headShown) ? el('p', { class: 'sum-more', text: posts.length ? 'Allt du ätit i dag ▾' : 'Mer ▾' }) : null),
     posts.length ? [dayList(posts), el('button', { class: 'link dl-ai', 'data-act': 'dayai', text: '📋 Kopiera för kontroll med AI' })] : null,
