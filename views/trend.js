@@ -176,10 +176,12 @@ export function energyStats(from, to) {
 function aheadTiles() {
   const t = weightTrend(S.state, today());
   if (!t.ready) return null;
+  // Omg. 9 (2026-12-05): efter rutan där målet nås kommer inga fler (samma 🎯-vikt två gånger sa inget).
+  const hit = (v) => t.target != null && Math.abs(v - t.target) < 0.05;
   // Tre rutor (omg. 2, 2026-12-04) i stället för en rad som bröts: rubrik och 1/3/6 mån.
   return el('div', { class: 'ahead' }, el('p', { class: 'w-sub', text: 'Om trenden håller' }),
-    el('div', { class: 'gw-weeks' }, t.ahead.map(([m, v]) => el('div', { class: 'gw-w' }, el('span', { class: 'gw-n', text: `${m} mån` }),
-      el('strong', { text: `${t.target != null && Math.abs(v - t.target) < 0.05 ? '🎯 ' : ''}${fmtNum(r1(wOut(v)))} ${wUnit()}` })))));
+    el('div', { class: 'gw-weeks' }, t.ahead.filter((_, i) => i === 0 || !hit(t.ahead[i - 1][1])).map(([m, v]) => el('div', { class: 'gw-w' }, el('span', { class: 'gw-n', text: `${m} mån` }),
+      el('strong', { text: `${hit(v) ? '🎯 ' : ''}${fmtNum(r1(wOut(v)))} ${wUnit()}` })))));
 }
 
 
