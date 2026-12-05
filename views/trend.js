@@ -1,6 +1,6 @@
 // View: Trend – weight (7-day average), the last 4 weeks as a table, weight chart 12 weeks, kcal vs weight.
 import { sinceStart, avg7Of, weightPlan, weightForecast, weightTrend, energyEstimate, periodEnergy, currentWeight, addDays, KCAL_PER_KG, parseKey, weekStart, isoWeek, weekStats, habitWeek, habitStreak, habitRange, habitLongest } from '../store.js';
-import { today, S, el, svg, kcal, fmtNum, shortDate, pct, goals, weekSessions, arrange, wOut, wUnit, stat } from '../ui.js';
+import { numFmt, dateFmt, kg1, today, S, el, svg, kcal, fmtNum, shortDate, pct, goals, weekSessions, arrange, wOut, wUnit, stat } from '../ui.js';
 
 // Sedan startvägningen (2026-12-03): en rad i Vikt-kortet på Vecka och Månad. upto = periodens senaste vägning.
 export function startRow(upto) {
@@ -23,7 +23,7 @@ const delta = (n) => el('span', { class: 'delta' + (n < 0 ? ' down' : ''), text:
 export function kcalDayLine(dKg, fromK, toK) {
   const days = Math.round((parseKey(toK).getTime() - parseKey(fromK).getTime()) / 864e5);
   const n = days > 0 && dKg ? Math.round(Math.abs(dKg) * KCAL_PER_KG / days / 10) * 10 : 0;
-  return n ? el('p', { class: 'w-sub' + (dKg < 0 ? ' kd-down' : ''), text: `≈ ${n.toLocaleString('sv-SE')} kcal/dag ${dKg < 0 ? 'underskott' : 'överskott'} · ${days} dagar` }) : null;
+  return n ? el('p', { class: 'w-sub' + (dKg < 0 ? ' kd-down' : ''), text: `≈ ${numFmt(n)} kcal/dag ${dKg < 0 ? 'underskott' : 'överskott'} · ${days} dagar` }) : null;
 }
 
 // Flyttad från Månad (2026-11-21): följsamhet och streaks som en kompakt rad i samma kort som vikten.
@@ -113,7 +113,7 @@ export function forecastLine() {
   // Målvikt utan datum (2026-11-21): tydligt när målet nås, med år.
   if (f.status === 'none') return el('p', { class: 'w-sub fc fc-big' },   // en rad (städning 2026-11-21)
     el('span', { text: '🎯' }), ' ', el('strong', { text: `${fmtNum(r1(wOut(S.state.wgoal.target)))} ${wUnit()}` }), ' ≈ ',
-    el('strong', { class: 'fc-ok', text: parseKey(f.date).toLocaleDateString(globalThis.I18N?.lang() === 'en' ? 'en-GB' : 'sv-SE', { day: 'numeric', month: 'short', year: 'numeric' }) }),
+    el('strong', { class: 'fc-ok', text: dateFmt(parseKey(f.date), { day: 'numeric', month: 'short', year: 'numeric' }, globalThis.I18N?.lang() === 'en' ? 'en-GB' : 'sv-SE') }),
     outcome);
   if (f.status === 'wrong' && S.state.wgoal && !S.state.wgoal.date && S.state.wgoal.rate == null && S.state.wgoal.pct == null) return el('p', { class: 'w-sub fc' }, el('strong', { class: 'fc-dev', text: '⚠️ Trenden går åt fel håll' }));
   const [cls, label] = { on: ['ok', '✅ I fas'], ahead: ['ok', '🚀 Före'], behind: ['dev', '⚠️ Efter'], wrong: ['dev', '⚠️ Trenden går åt fel håll'] }[f.status];
@@ -236,7 +236,7 @@ export function weekTable(wsList) {
       el('tbody', {}, list.map((r) => {
         return el('tr', { 'data-act': 'openweek', 'data-val': r.ws, class: r.cur ? 'is-today' : null },   // omg. 7 (2026-12-05): markerad rad i stället för •
           el('td', {}, el('button', { class: 'link wk-open', 'data-act': 'openweek', 'data-val': r.ws, text: String(isoWeek(r.ws)) })),
-          el('td', { text: r.w != null ? wOut(r.w).toLocaleString('sv-SE', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : '–' }),
+          el('td', { text: r.w != null ? kg1(r.w) : '–' }),
           ((pd) => el('td', {}, pd != null ? el('span', { class: 'delta' + (r1(wOut(pd)) < 0 ? ' down' : r1(wOut(pd)) > 0 ? ' up' : ''), text: signed(wOut(pd)) }) : '–'))(periodDelta(r.ws, addDays(r.ws, 6))),
           !hab ? null : el('td', { class: r.h.ratio == null ? '' : r.h.ratio >= S.state.settings.successThreshold ? 'good-t' : r.h.ratio >= 0.5 ? 'mid-t' : 'low-t', text: pct(r.h.ratio) }),
           !hab ? null : el('td', { text: r.h.count || r.h.extraCheat ? String(r.h.cheat + r.h.extraCheat) : '–' }),
@@ -270,7 +270,7 @@ function chart() {
   const r = (v) => Math.round(v * 10) / 10;
   const d = line.map((p, j) => `${j ? 'L' : 'M'}${r(x(p[0]))},${r(y(p[1]))}`).join(' ');
   const long = n > 365;
-  const label = (k) => (long ? parseKey(k).toLocaleDateString('sv-SE', { month: 'short', year: '2-digit' }) : shortDate(k));
+  const label = (k) => (long ? dateFmt(parseKey(k), { month: 'short', year: '2-digit' }) : shortDate(k));
   const ticks = [0, Math.round((n - 1) / 2), n - 1];
   const span = n < 70 ? `${Math.round(n / 7)} veckor` : n < 730 ? `${Math.round(n / 30.4)} månader` : `${fmtNum(r(n / 365))} år`;
   return [svg('svg', { class: 'chart', viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `Viktkurva ${span}, 7-dagars medel` },

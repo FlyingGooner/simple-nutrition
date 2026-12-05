@@ -2,7 +2,7 @@
 import { weekStats, weekStart, addDays, isoWeek, habitWeek, currentWeight, dayCheck, energyEstimate, goalFor, sumN, weightPlan } from '../store.js';
 import { weekDelta, signed, signedK, vsChip, startRow, periodDelta, periodRow } from './trend.js';
 export { startRow };
-import { today, S, el, svg, stepper, stat, kcal, shortDate, pct, reasonName, goals, weekSessions, sessionText, fmtNum, arrange, wOut, wUnit, dayLetters } from '../ui.js';
+import { kg1, today, S, el, svg, stepper, stat, kcal, shortDate, pct, reasonName, goals, weekSessions, sessionText, fmtNum, arrange, wOut, wUnit, dayLetters } from '../ui.js';
 
 // Dag för dag (v0.5.12): vanor, träning och kcal per dag i en tabell. Tryck på en rad = öppna dagen.
 function dayTable(ws, st) {
@@ -155,7 +155,6 @@ export function goalRow(d, pre = 'snitt mot förra veckan · ') {   // pre: vad 
 export function avgRow(cur, prev, lbl, prevLbl, pairs = []) {
   if (!cur.length || !prev.length) return null;
   const avg = (a) => a.reduce((x, y) => x + y, 0) / a.length, a = avg(cur), b = avg(prev), d = Math.round((a - b) * 10) / 10;
-  const kg1 = (v) => wOut(v).toLocaleString('sv-SE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const both = pairs.filter(([x, y]) => x != null && y != null), lower = both.filter(([x, y]) => x < y).length;
   return el('p', { class: 'w-sub w-avg' },
     el('span', { text: `${lbl} ${kg1(a)} ${wUnit()} · ` }),
@@ -174,7 +173,6 @@ function rollingRows(ws) {
   const now7 = span(end), then7 = span(addDays(end, -28));
   if (!now7.length || !then7.length) return [row];
   const avg = (a) => a.reduce((x, y) => x + y, 0) / a.length, d = Math.round((avg(now7) - avg(then7)) * 10) / 10;
-  const kg1 = (v) => wOut(v).toLocaleString('sv-SE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   return [row, el('p', { class: 'w-sub w-avg' }, el('span', { class: d < 0 ? 'kd-down' : d > 0 ? 'kd-up' : '', text: d === 0 ? `±0 ${wUnit()} på 4 veckor` : `${d < 0 ? '▼' : '▲'} ${kg1(Math.abs(d))} ${wUnit()} på 4 veckor` }))];
 }
 
@@ -188,7 +186,6 @@ function weightCard(ws) {
   // Veckan mot förra veckan (2026-12-04): veckans ändring (sista vägningen mot sista före veckan) och förra veckans.
   const d = periodDelta(ws, addDays(ws, 6)), d0 = periodDelta(addDays(ws, -7), addDays(ws, -1)), bw = d0;
   const dTxt = d == null ? '' : d === 0 ? `±0 ${wUnit()}` : `${d > 0 ? '+' : '−'}${fmtNum(wOut(Math.abs(d)))} ${wUnit()}`;
-  const kg1 = (v) => wOut(v).toLocaleString('sv-SE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   // Kompakt (v0.5.14): en rad – vikt till vänster, förändring till höger, jämförelsen i liten text.
   return el('section', { class: 'card w-card' },
     el('div', { class: 'w-row' },

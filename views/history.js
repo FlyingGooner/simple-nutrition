@@ -3,7 +3,7 @@ import { periodEnergy, weekStart, addDays, dateKey, parseKey, sumN, habitDay } f
 import { energyStats, kcalDayLine, weekTable, sameDay } from './trend.js';
 import { kcalWeightChart, goalRow, avgRow, startRow } from './week.js';
 import { periodDelta, periodRow } from './trend.js';
-import { today, S, el, svg, stepper, stat, kcal, pct, shortDate, arrange, wOut, wUnit, dOut, dUnit, dayLetters, reasonName, isCardio } from '../ui.js';
+import { dateFmt, kg1, today, S, el, svg, stepper, stat, kcal, pct, shortDate, arrange, wOut, wUnit, dOut, dUnit, dayLetters, reasonName, isCardio } from '../ui.js';
 // (dateKey/parseKey används även av monthWeight)
 
 // Vikt (v0.5.16): senaste vägningen i månaden mot senaste vägningen månaden innan, med minikurva över båda månaderna.
@@ -13,7 +13,7 @@ function monthWeight(extra = null) {
   const all = Object.keys(S.state.weights).sort();
   const cur = all.filter((k) => k.startsWith(S.month)), prev = all.filter((k) => k.startsWith(pm));
   if (!cur.length && !prev.length) return extra ? el('section', { class: 'card w-card' }, extra) : null;
-  const W = (k) => S.state.weights[k], kg1 = (v) => wOut(v).toLocaleString('sv-SE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const W = (k) => S.state.weights[k];
   const lastK = cur[cur.length - 1], prevK = prev[prev.length - 1];
   // Samma veckodag 4 veckor innan (2026-11-24, som Vecka: samma dag veckan innan): tisdag mot tisdag 28 dagar tidigare,
   // annars närmaste vägningen inom ±3 dagar från den, annars närmaste vägningen förra månaden.
@@ -24,7 +24,7 @@ function monthWeight(extra = null) {
   // Månadens ändring (2026-12-04): sista vägningen i månaden mot sista före månaden; förra månadens likadant.
   const mEnd0 = `${S.month}-${String(new Date(y, m, 0).getDate()).padStart(2, '0')}`;
   const d = periodDelta(`${S.month}-01`, mEnd0), d0 = periodDelta(`${pm}-01`, `${pm}-${String(pDays).padStart(2, '0')}`);
-  const mName = (ym) => parseKey(ym + '-01').toLocaleDateString('sv-SE', { month: 'long' });
+  const mName = (ym) => dateFmt(parseKey(ym + '-01'), { month: 'long' });
   const dTxt = d == null ? '' : d === 0 ? `±0 ${wUnit()}` : `${d > 0 ? '+' : '−'}${kg1(Math.abs(d))} ${wUnit()}`;
   const ks = [...prev, ...cur];
   let spark = el('span', { class: 'w-spark' });
@@ -95,13 +95,13 @@ function monthGoals(mw, days) {
 export function viewHistory() {
   const [y, m] = S.month.split('-').map(Number);
   const first = new Date(y, m - 1, 1, 12), days = new Date(y, m, 0).getDate();
-  const title = first.toLocaleDateString('sv-SE', { month: 'long', year: 'numeric' });
+  const title = dateFmt(first, { month: 'long', year: 'numeric' });
   const cells = [];
   for (let i = 0; i < (first.getDay() + 6) % 7; i++) cells.push(el('span'));
   for (let d = 1; d <= days; d++) {
     const k = dateKey(new Date(y, m - 1, d, 12)), fut = k > today();
     cells.push(el('button', { class: `cal-day ${fut ? 'future' : dayClass(k)}${k === today() ? ' is-today' : ''}${S.state.weights[k] != null ? ' weighed' : ''}${S.state.workouts[k] ? ' trained' : ''}`,
-      'data-act': 'goto', 'data-val': k, disabled: fut, 'aria-label': parseKey(k).toLocaleDateString('sv-SE', { day: 'numeric', month: 'long' }), text: String(d) }));
+      'data-act': 'goto', 'data-val': k, disabled: fut, 'aria-label': dateFmt(parseKey(k), { day: 'numeric', month: 'long' }), text: String(d) }));
   }
   // Månaden (städning 2026-11-21): pass och kcal-snitt för den visade månaden, inte totalt/7 dagar.
   const mFrom = `${S.month}-01`, mTo = dateKey(new Date(y, m, 0, 12)), a7 = avgKcal(mFrom, mTo);

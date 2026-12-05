@@ -18,9 +18,16 @@ export const S = {
   installPrompt: null,
 };
 export const setOpen = new Set();   // Inställningar: open sections (data-sec), kept across re-renders
-export const fmtNum = (n, d = 1) => n.toLocaleString('sv-SE', { maximumFractionDigits: d });
-export const kcal = (n) => Math.round(n).toLocaleString('sv-SE');
-export const shortDate = (k) => parseKey(k).toLocaleDateString('sv-SE', { day: 'numeric', month: 'numeric' });
+// Formaterare (2026-12-05, effektivare): toLocaleString med inställningar bygger en ny Intl-formaterare vid varje anrop
+// (det mesta av tiden i Inställningar med många vägningar). Nu skapas varje formaterare en gång och återanvänds.
+const fmtCache = new Map();
+const fmtOf = (Kind, loc, o) => { const key = Kind.name + loc + JSON.stringify(o); let f = fmtCache.get(key); if (!f) fmtCache.set(key, (f = new Kind(loc, o))); return f; };
+export const numFmt = (n, o = {}) => fmtOf(Intl.NumberFormat, 'sv-SE', o).format(n);
+export const dateFmt = (d, o, loc = 'sv-SE') => fmtOf(Intl.DateTimeFormat, loc, o).format(d);
+export const fmtNum = (n, d = 1) => numFmt(n, { maximumFractionDigits: d });
+export const kcal = (n) => numFmt(Math.round(n));
+export const kg1 = (v) => numFmt(wOut(v), { minimumFractionDigits: 1, maximumFractionDigits: 1 });   // vikt med en decimal, i valt mått
+export const shortDate = (k) => dateFmt(parseKey(k), { day: 'numeric', month: 'numeric' });
 export const mealName = (id) => S.state.meals.find((m) => m.id === id)?.name ?? (String(id).startsWith('extra-') ? 'Extra' : 'Övrigt');
 // Måttsystem (2026-11-15): sn.units = 'metric' | 'imperial'. Inte valt → metriskt (standard, 2026-11-15).
 // All data sparas alltid metriskt (g, kg, km); bara visning och inmatning räknas om.
@@ -73,7 +80,7 @@ export const stepper = (label, prev, mid, next, nextDisabled, title, titleKids, 
 export const stat = (value, ...label) => el('div', { class: 'stat' }, el('span', { class: 'stat-n', text: value }), el('span', {}, label));
 
 export function dateTitle(k) {
-  const s = parseKey(k).toLocaleDateString('sv-SE', { weekday: 'long', day: 'numeric', month: 'short' });
+  const s = dateFmt(parseKey(k), { weekday: 'long', day: 'numeric', month: 'short' });
   const t = s.charAt(0).toUpperCase() + s.slice(1);
   if (k === addDays(today(), -1)) return `Igår · ${t}`;
   return t;

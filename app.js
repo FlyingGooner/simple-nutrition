@@ -1,6 +1,6 @@
 // Simple nutrition – no external calls, localStorage only. See CLAUDE.md. Views in views/*.js, shared state in ui.js.
 import { load, save, validate, validDate, currentWeight, weightPlan, addDays, weekStart, setGoal, goalFor, findRef, cleanText, uid, dishTotal } from './store.js';
-import { today, S, setOpen, el, kcal, dateTitle, parseNum, wType, isCardio, parseDur, fmtNum, amountText, layoutOf, LAYOUT_VIEWS } from './ui.js';
+import { numFmt, today, S, setOpen, el, kcal, dateTitle, parseNum, wType, isCardio, parseDur, fmtNum, amountText, layoutOf, LAYOUT_VIEWS } from './ui.js';
 import { lastPost, QUICK_ADD, setLevel, dropLevels, quickGroup, EST_MAX } from './store.js';
 import { mealName, wIn, wOut, wUnit, shortDate, dIn, dUnit, setUnits, setTrack } from './ui.js';
 import { topLayer, layerDepth, closeTop, dishDirty, defaultQuickG, syncDialogs } from './nav.js';
@@ -212,7 +212,7 @@ function openAdd(target, meal) {
   document.getElementById('add-q')?.focus();
 }
 // F1: tal som går att skriva tillbaka i mängdfältet (komma, ingen tusenavgränsare).
-const amt = (x) => x.toLocaleString('sv-SE', { maximumFractionDigits: 2, useGrouping: false });
+const amt = (x) => numFmt(x, { maximumFractionDigits: 2, useGrouping: false });
 function openPick(food, hit = null) {   // hit: variant index the search word matched (Steg B, rubrik efter träff)
   const v0 = hit ?? 0, u0 = unitsOf(food.v[v0])[0][0];
   S.add.pick = { food, vi: v0, unit: u0, amount: bulkDefault(u0), last: null };
