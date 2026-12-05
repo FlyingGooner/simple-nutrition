@@ -28,11 +28,14 @@ export function kcalDayLine(dKg, fromK, toK) {
 // Flyttad från Månad (2026-11-21): följsamhet och streaks som en kompakt rad i samma kort som vikten.
 export function habitRow() {
   const s = (n, l) => el('div', { class: 'ov-s' }, el('strong', { text: n }), el('span', { text: l }));
+  // Omg. 6 (2026-12-05): etiketter som säger vad talen är; ingen rad utan vanor.
+  const r30 = habitRange(S.state, today(), 30);
+  if (r30 == null) return null;
   return el('div', { class: 'ov-stats' },
-    s(pct(habitRange(S.state, today(), 7)), '7 dagar'),
-    s(pct(habitRange(S.state, today(), 30)), '30 dagar'),
-    s(`🔥 ${habitStreak(S.state, today())}`, 'i rad'),
-    s(String(habitLongest(S.state)), 'längsta'));
+    s(pct(habitRange(S.state, today(), 7)), 'vanor 7 d'),
+    s(pct(r30), 'vanor 30 d'),
+    s(`🔥 ${habitStreak(S.state, today())}`, 'dagar i rad'),
+    s(String(habitLongest(S.state)), 'längsta svit'));
 }
 function summary(t) {
   const keys = Object.keys(S.state.weights).sort();
