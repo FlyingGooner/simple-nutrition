@@ -231,8 +231,8 @@ export function weekTable(wsList) {
     el('table', { class: 'wk-table' },
       el('thead', {}, el('tr', {}, [self.I18N?.lang() === 'en' ? 'wk' : 'v', 'Vikt', '±', hab && '✅', hab && '🍰', trn && '🏋️', kc && 'kcal/d'].filter(Boolean).map((h) => el('th', { scope: 'col', text: h })))),
       el('tbody', {}, list.map((r) => {
-        return el('tr', { 'data-act': 'openweek', 'data-val': r.ws },
-          el('td', {}, el('button', { class: 'link wk-open', 'data-act': 'openweek', 'data-val': r.ws, text: String(isoWeek(r.ws)) }), r.cur ? ' •' : null),
+        return el('tr', { 'data-act': 'openweek', 'data-val': r.ws, class: r.cur ? 'is-today' : null },   // omg. 7 (2026-12-05): markerad rad i stället för •
+          el('td', {}, el('button', { class: 'link wk-open', 'data-act': 'openweek', 'data-val': r.ws, text: String(isoWeek(r.ws)) })),
           el('td', { text: r.w != null ? wOut(r.w).toLocaleString('sv-SE', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : '–' }),
           ((pd) => el('td', {}, pd != null ? el('span', { class: 'delta' + (r1(wOut(pd)) < 0 ? ' down' : r1(wOut(pd)) > 0 ? ' up' : ''), text: signed(wOut(pd)) }) : '–'))(periodDelta(r.ws, addDays(r.ws, 6))),
           !hab ? null : el('td', { class: r.h.ratio == null ? '' : r.h.ratio >= S.state.settings.successThreshold ? 'good-t' : r.h.ratio >= 0.5 ? 'mid-t' : 'low-t', text: pct(r.h.ratio) }),
