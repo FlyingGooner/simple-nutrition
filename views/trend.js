@@ -4,7 +4,8 @@ import { today, S, el, svg, kcal, fmtNum, shortDate, pct, goals, weekSessions, a
 
 // Sedan startvägningen (2026-12-03): en rad i Vikt-kortet på Vecka och Månad. upto = periodens senaste vägning.
 export function startRow(upto) {
-  const r = upto ? sinceStart(S.state, upto) : null;
+  // Omg. 10 (2026-12-05): aldrig efter idag, så att 🏁 är samma på Dag, Vecka, Månad och Historik.
+  const r = upto ? sinceStart(S.state, upto > today() ? today() : upto) : null;
   if (!r) return null;
   const v = (x) => fmtNum(Math.round(wOut(Math.abs(x)) * 10) / 10);
   // Kortare (2026-12-04): 🏁 ändringen sedan start och datumet.
