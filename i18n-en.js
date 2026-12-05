@@ -332,6 +332,7 @@ I18N.add({
   'restaurang/snabbmat · uppskattning': 'restaurant/fast food · estimate', 'Korv med bröd': 'Hot dog', 'varmkorv med bröd och ketchup/senap · uppskattning': 'hot dog with bun and ketchup/mustard · estimate',
   'Sushi': 'Sushi', '1 bit nigiri eller maki · uppskattning': '1 piece of nigiri or maki · estimate',
 }, [
+  [/^(\S+) · (metriskt|imperial)$/, (g) => `${g[1]} · ${g[2] === 'metriskt' ? 'metric' : 'imperial'}`],   // omg. 4 (2026-12-05)
   [/^(Veckosnitt|Månadssnitt|Snitt 7 dagar) (.+) · $/, (g) => `${{ Veckosnitt: 'Week average', Månadssnitt: 'Month average', 'Snitt 7 dagar': '7-day average' }[g[1]]} ${g[2]} · `],   // 2026-11-29
   [/^([▼▲±])\s?(\S+) (kg|lb) på 4 veckor$/, (g) => `${g[1]}${g[1] === '±' ? '' : ' '}${g[2]} ${g[3]} in 4 weeks`],
   [/^(.+) mot (förra veckan|förra månaden|veckan innan)$/, (g) => `${g[1]} vs ${g[2] === 'förra månaden' ? 'last month' : g[2] === 'veckan innan' ? 'the week before' : 'last week'}`],

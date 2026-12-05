@@ -187,7 +187,7 @@ export function viewSettings() {
         layoutSection(),
         Object.keys(LAYOUT_VIEWS).some((v) => S.state.layout?.[v])
           ? el('div', { class: 'save-row' }, el('button', { class: 'link', 'data-act': 'lresetall', text: 'Återställ alla vyer' })) : null)),
-    group('app', 'Allmänt', 'Språk, mått, data, hjälp',
+    group('app', 'Allmänt', self.I18N.LANGS[self.I18N.lang()] + (imperial() ? ' · imperial' : ' · metriskt'),   // omg. 4 (2026-12-05): dina val
       sec('lang', 'Språk, tema och mått', self.I18N.LANGS[self.I18N.lang()] + (imperial() ? ' · imperial' : ' · metriskt'),
         el('label', { class: 'goal-row' }, el('span', { text: 'Språk' }),
           el('select', { 'data-act': 'lang', 'aria-label': 'Språk' },
