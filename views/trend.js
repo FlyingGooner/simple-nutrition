@@ -1,6 +1,6 @@
 // View: Trend – weight (7-day average), the last 4 weeks as a table, weight chart 12 weeks, kcal vs weight.
 import { sinceStart, avg7Of, weightPlan, weightForecast, weightTrend, energyEstimate, periodEnergy, currentWeight, addDays, KCAL_PER_KG, parseKey, weekStart, isoWeek, weekStats, habitWeek, habitStreak, habitRange, habitLongest } from '../store.js';
-import { numFmt, dateFmt, kg1, today, S, el, svg, kcal, fmtNum, shortDate, pct, goals, weekSessions, arrange, wOut, wUnit, stat } from '../ui.js';
+import { numFmt, dateFmt, kg1, today, S, el, svg, kcal, fmtNum, shortDate, pct, goals, weekSessions, arrange, wOut, wUnit } from '../ui.js';
 
 // Sedan startvägningen (2026-12-03): en rad i Vikt-kortet på Vecka och Månad. upto = periodens senaste vägning.
 export function startRow(upto) {

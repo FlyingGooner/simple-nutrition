@@ -1,6 +1,6 @@
 // Simple nutrition – no external calls, localStorage only. See CLAUDE.md. Views in views/*.js, shared state in ui.js.
-import { load, save, validate, validDate, currentWeight, weightPlan, addDays, weekStart, setGoal, goalFor, findRef, cleanText, uid, dishTotal } from './store.js';
-import { numFmt, today, S, setOpen, el, kcal, dateTitle, parseNum, wType, isCardio, parseDur, fmtNum, amountText, layoutOf, LAYOUT_VIEWS } from './ui.js';
+import { load, save, validate, validDate, currentWeight, weightPlan, addDays, weekStart, setGoal, findRef, cleanText, uid, dishTotal } from './store.js';
+import { numFmt, today, S, setOpen, kcal, dateTitle, parseNum, wType, isCardio, parseDur, fmtNum, amountText, layoutOf, LAYOUT_VIEWS } from './ui.js';
 import { lastPost, QUICK_ADD, setLevel, dropLevels, quickGroup, EST_MAX } from './store.js';
 import { mealName, wIn, wOut, wUnit, shortDate, dIn, dUnit, setUnits, setTrack } from './ui.js';
 import { topLayer, layerDepth, closeTop, dishDirty, defaultQuickG, syncDialogs } from './nav.js';
@@ -11,7 +11,7 @@ import { viewTrend } from './views/trend.js';
 import { viewHistory } from './views/history.js';
 import { viewSettings } from './views/settings.js';
 import { PLAN_MAX } from './habit-store.js';
-import { newDraft, draftFrom, dishQ, dishUnit, isBatch } from './views/dishes.js';
+import { newDraft, draftFrom, dishQ, dishUnit } from './views/dishes.js';
 import { initData, saveBackup, maybeAskBackup, readBackup, openImport, rememberPassword, copyPassword, ownPassword, exportCsv } from './views/data.js';
 
 document.getElementById('version').textContent = 'v' + self.APP_VERSION;

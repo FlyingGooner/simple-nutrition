@@ -1,9 +1,9 @@
 // View: Historik – månadskalender färgad efter följsamhet (vanor, som i follow-diet-tracker), streaks, träning och kcal som stöd.
-import { periodEnergy, weekStart, addDays, dateKey, parseKey, sumN, habitDay } from '../store.js';
-import { energyStats, kcalDayLine, weekTable, sameDay } from './trend.js';
-import { kcalWeightChart, goalRow, avgRow, startRow } from './week.js';
+import { periodEnergy, weekStart, addDays, dateKey, parseKey, habitDay } from '../store.js';
+import { energyStats, weekTable, sameDay } from './trend.js';
+import { kcalWeightChart, startRow } from './week.js';
 import { periodDelta, periodRow } from './trend.js';
-import { dateFmt, kg1, today, S, el, svg, stepper, stat, kcal, pct, shortDate, arrange, wOut, wUnit, dOut, dUnit, dayLetters, reasonName, isCardio } from '../ui.js';
+import { dateFmt, kg1, today, S, el, svg, stepper, stat, kcal, pct, arrange, wUnit, dOut, dUnit, dayLetters, reasonName, isCardio } from '../ui.js';
 // (dateKey/parseKey används även av monthWeight)
 
 // Vikt (v0.5.16): senaste vägningen i månaden mot senaste vägningen månaden innan, med minikurva över båda månaderna.
@@ -25,7 +25,6 @@ function monthWeight(extra = null) {
   const mEnd0 = `${S.month}-${String(new Date(y, m, 0).getDate()).padStart(2, '0')}`;
   const d = periodDelta(`${S.month}-01`, mEnd0), d0 = periodDelta(`${pm}-01`, `${pm}-${String(pDays).padStart(2, '0')}`);
   const mName = (ym) => dateFmt(parseKey(ym + '-01'), { month: 'long' });
-  const dTxt = d == null ? '' : d === 0 ? `±0 ${wUnit()}` : `${d > 0 ? '+' : '−'}${kg1(Math.abs(d))} ${wUnit()}`;
   const ks = [...prev, ...cur];
   let spark = el('span', { class: 'w-spark' });
   if (ks.length >= 2) {

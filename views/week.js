@@ -1,6 +1,6 @@
 // View: Vecka – vanor först (följsamhet, fusk, orsaker, träning), sedan kalorier som stöd (beslut 2026-11-09).
 import { weekStats, weekStart, addDays, isoWeek, habitWeek, currentWeight, dayCheck, energyEstimate, goalFor, sumN, weightPlan } from '../store.js';
-import { weekDelta, signed, signedK, vsChip, startRow, periodDelta, periodRow } from './trend.js';
+import { signed, signedK, vsChip, startRow, periodDelta, periodRow } from './trend.js';
 export { startRow };
 import { kg1, today, S, el, svg, stepper, stat, kcal, shortDate, pct, reasonName, goals, weekSessions, sessionText, fmtNum, arrange, wOut, wUnit, dayLetters } from '../ui.js';
 
@@ -97,13 +97,8 @@ export function kcalWeightChart(from, n = 7) {
   };
   const li = kg.reduce((a, v, i) => (v != null ? i : a), -1);
   const proj = li >= 0 && li < n - 1 && days[li] <= t ? project(li, li) : null;
-  // Prognosen vid periodens start (2026-11-26): från sista användbara vägningen före, över hela perioden – så syns hur det gått mot den.
-  // Äldre perioder (2026-11-26): ankaret får ligga upp till 21 dagar före; första vägningen bakåt som ger en prognos (minst 3 vägningar på 14 dagar) används.
-  let before = null;
-  // Bara med tätt underlag (2026-11-26): ankare högst 7 dagar före och minst 3 vägningar på 14 dagar – glesa vägningar gav en missvisande linje över en hel månad.
-  // Bort (2026-12-04, för plottrigt): linjen "prognosen när perioden började".
-  for (let i = -1; false && li >= 0 && i >= -7 && !before; i--) if (S.state.weights[addDays(from, i)] != null) before = project(i, 0, false);
-  const ws_ = kg.filter((x) => x != null).concat(proj ? proj.pts.map((p) => p[1]) : [], before ? before.pts.map((p) => p[1]) : []), lo = Math.min(...ws_) - 0.3, hi = Math.max(...ws_) + 0.3;
+  // Linjen "prognosen när perioden började" borttagen 2026-12-04 (för plottrigt); koden rensad 2026-12-05.
+  const ws_ = kg.filter((x) => x != null).concat(proj ? proj.pts.map((p) => p[1]) : []), lo = Math.min(...ws_) - 0.3, hi = Math.max(...ws_) + 0.3;
   const Yw = (v) => top + 6 + (hi - v) / (hi - lo || 1) * (bot - top - 12);
   const pts = kg.map((v, i) => (v == null ? null : [i * cw + cw / 2, Yw(v)])).filter(Boolean);
   const r1 = (x) => Math.round(x * 10) / 10;
@@ -119,7 +114,6 @@ export function kcalWeightChart(from, n = 7) {
       ref && !wk ? svg('line', { class: 'kw-ref', x1: 0, x2: W - AX, y1: r1(Yk(ref)), y2: r1(Yk(ref)) }) : null,
       goal ? svg('line', { class: 'kw-goal', x1: 0, x2: W - AX, y1: r1(Yk(goal)), y2: r1(Yk(goal)) }) : null,
       pts.length > 1 ? svg('polyline', { class: 'kw-line', points: pts.map((p) => p.map(r1).join(',')).join(' ') }) : null,
-      before ? svg('polyline', { class: 'kw-before', points: before.pts.map(([i, v]) => `${r1(i * cw + cw / 2)},${r1(Yw(v))}`).join(' ') }) : null,
       proj ? svg('polyline', { class: 'kw-proj', points: proj.pts.map(([i, v]) => `${r1(i * cw + cw / 2)},${r1(Yw(v))}`).join(' ') }) : null,
       proj ? svg('circle', { class: 'kw-proj-dot', cx: r1((n - 1) * cw + cw / 2), cy: r1(Yw(proj.v1)), r: n > 7 ? 1.8 : 2.6 }) : null,
       pts.map((p) => svg('circle', { class: 'kw-dot', cx: r1(p[0]), cy: r1(p[1]), r: n > 7 ? 1.8 : 2.6 })),
@@ -136,45 +130,11 @@ export function kcalWeightChart(from, n = 7) {
       goal ? el('span', { class: 'lg-item' }, el('span', { class: 'lg-goal' }), el('span', { text: `🎯 mål ≈ ${kcal(goal)} kcal/dag` }))
         : ref ? el('span', { class: 'lg-item' }, el('span', { class: 'lg-ref' }), el('span', { text: `håller vikten ≈ ${kcal(ref)} kcal/dag` })) : null,
       proj ? el('span', { class: 'lg-item' }, el('span', { class: 'lg-proj' }), el('span', { text: `vikt ${shortDate(days[n - 1])} om trenden håller: ${fmtNum(r1(wOut(proj.v1)))} ${wUnit()}` })) : null,
-      before ? el('span', { class: 'lg-item' }, el('span', { class: 'lg-before' }), el('span', { text: `prognosen när perioden började: ${fmtNum(r1(wOut(before.v1)))} ${wUnit()}` })) : null));
+    ));
 }
 
-// Utfall mot veckomålet (2026-11-22): d = ändring i kg per vecka; perWeek = visa som kg/v (Månad).
-export function goalRow(d, pre = 'snitt mot förra veckan · ') {   // pre: vad ändringen jämförs med
-  const p = weightPlan(S.state.wgoal, currentWeight(S.state), today());
-  if (!p || p.reached) return null;
-  // Förenklad igen (2026-11-22): bara målet och ✓ när veckans ändring når det – ändringen själv står redan stort bredvid.
-  const v = (x) => fmtNum(Math.round(wOut(Math.abs(x)) * 10) / 10), off = d - p.rate, ok = Math.abs(off) < 0.05 || off * Math.sign(p.rate) > 0;
-  return el('p', { class: 'w-sub w-goal' }, pre, el('span', { class: 'nowrap' }, `🎯 ${p.rate < 0 ? '−' : '+'}${v(p.rate)} ${wUnit()}/v `,   // bryts som en enhet
-    // Tydligt (2026-12-04): "✅ nått" eller "🟠 0,2 kg kvar" i stället för bara en prick.
-    el('span', { class: ok ? 'kd-down' : 'wg-behind', text: ok ? '✅ nått' : `🟠 ${v(off)} ${wUnit()} kvar` })));
-}
 
-// Snittet för perioden mot perioden innan (2026-11-29): "Veckosnitt 111,8 kg · −0,2 mot förra veckan · 6 av 7 dagar lägre".
-// pairs = [vikt, vikt samma dag perioden innan]; räknar dagar där båda finns. Visas bara när båda perioderna har vägningar.
-export function avgRow(cur, prev, lbl, prevLbl, pairs = []) {
-  if (!cur.length || !prev.length) return null;
-  const avg = (a) => a.reduce((x, y) => x + y, 0) / a.length, a = avg(cur), b = avg(prev), d = Math.round((a - b) * 10) / 10;
-  const both = pairs.filter(([x, y]) => x != null && y != null), lower = both.filter(([x, y]) => x < y).length;
-  return el('p', { class: 'w-sub w-avg' },
-    el('span', { text: `${lbl} ${kg1(a)} ${wUnit()} · ` }),
-    el('span', { class: d < 0 ? 'kd-down' : d > 0 ? 'kd-up' : '', text: `${d === 0 ? '±0' : (d > 0 ? '+' : '−') + kg1(Math.abs(d))} ${wUnit()} mot ${prevLbl}` }),
-    both.length >= 2 ? el('span', { text: ` · ${lower} av ${both.length} dagar lägre` }) : null);
-}
 
-// Snitt 7 dagar (2026-11-30): de senaste 7 dagarna t.o.m. idag (eller veckans söndag för en tidigare vecka) mot de 7 dagarna innan,
-// och förändringen på 4 veckor (samma 7-dagarsfönster 28 dagar tidigare). En kalendervecka hade bara en vägning på måndagen och
-// dolde trenden; 0,2–0,3 kg i veckan syns inte i dagens svängningar men väl över 4 veckor.
-function rollingRows(ws) {
-  const end = addDays(ws, 6) > today() ? today() : addDays(ws, 6), W = (k) => S.state.weights[k];
-  const span = (to) => [0, 1, 2, 3, 4, 5, 6].map((i) => addDays(to, -i)).filter((k) => W(k) != null).map(W);
-  const row = avgRow(span(end), span(addDays(end, -7)), 'Snitt 7 dagar', 'veckan innan',
-    [0, 1, 2, 3, 4, 5, 6].map((i) => [W(addDays(end, -i)), W(addDays(end, -i - 7))]));
-  const now7 = span(end), then7 = span(addDays(end, -28));
-  if (!now7.length || !then7.length) return [row];
-  const avg = (a) => a.reduce((x, y) => x + y, 0) / a.length, d = Math.round((avg(now7) - avg(then7)) * 10) / 10;
-  return [row, el('p', { class: 'w-sub w-avg' }, el('span', { class: d < 0 ? 'kd-down' : d > 0 ? 'kd-up' : '', text: d === 0 ? `±0 ${wUnit()} på 4 veckor` : `${d < 0 ? '▼' : '▲'} ${kg1(Math.abs(d))} ${wUnit()} på 4 veckor` }))];
-}
 
 // Vikt (v0.5.13): senaste vägningen i veckan mot den sista vägningen veckan innan (2026-11-22).
 function weightCard(ws) {
@@ -185,7 +145,6 @@ function weightCard(ws) {
   // Mot samma veckodag veckan innan (2026-11-23).
   // Veckan mot förra veckan (2026-12-04): veckans ändring (sista vägningen mot sista före veckan) och förra veckans.
   const d = periodDelta(ws, addDays(ws, 6)), d0 = periodDelta(addDays(ws, -7), addDays(ws, -1)), bw = d0;
-  const dTxt = d == null ? '' : d === 0 ? `±0 ${wUnit()}` : `${d > 0 ? '+' : '−'}${fmtNum(wOut(Math.abs(d)))} ${wUnit()}`;
   // Kompakt (v0.5.14): en rad – vikt till vänster, förändring till höger, jämförelsen i liten text.
   return el('section', { class: 'card w-card' },
     el('div', { class: 'w-row' },

@@ -311,15 +311,18 @@ export const DAY_MIN_KCAL = 800;
 // Aldrig använd måltid krävs bara på senaste dagen och framåt (så att Idag säger till). Cache per datamängd.
 let useCache = { sig: '', first: {}, last: '' };
 function mealFirstUse(state) {
+  // Effektivare (2026-12-05): inom samma ritning (synkront) räknas nyckeln bara en gång – den kostade lika mycket som resten.
+  if (useCache.state === state && useCache.fresh) return useCache;
   const days = Object.keys(state.log), hd = Object.keys(state.habits);
+  const fresh = () => { useCache.fresh = true; queueMicrotask(() => { useCache.fresh = false; }); };
   const sig = `${days.length}|${hd.length}|${state.meals.map((m) => m.id).join(',')}|${days.reduce((n, k) => n + state.log[k].length, 0)}`;
-  if (useCache.state === state && useCache.sig === sig) return useCache;
+  if (useCache.state === state && useCache.sig === sig) { fresh(); return useCache; }
   const first = {};
   const mark = (id, k) => { if (!first[id] || k < first[id]) first[id] = k; };
   for (const k of days) for (const p of state.log[k]) mark(p.m, k);
   for (const k of hd) for (const id of Object.keys(state.habits[k] || {})) mark(id, k);
   useCache = { state, sig, first, last: days.sort().pop() || '' };
-  return useCache;
+  fresh(); return useCache;
 }
 export function dayCheck(state, k, todayK) {
   const posts = state.log[k] || [], h = state.habits[k] || {};

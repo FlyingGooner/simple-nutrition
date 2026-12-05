@@ -1,8 +1,8 @@
 // View: Idag – summary, meals with posts, weight. "+ Lägg till" opens views/add.js in place of the day.
-import { sinceStart, parseKey, sumN, postN, goalFor, setGoal, addDays, habitDay, habitStreak, dayCheck, energyEstimate, weightPlan, currentWeight, weekStart } from '../store.js';
-import { goalRow } from './week.js';
+import { sinceStart, parseKey, sumN, postN, goalFor, addDays, habitDay, habitStreak, dayCheck, energyEstimate, weightPlan, currentWeight, weekStart } from '../store.js';
+
 import { sameDay } from './trend.js';
-import { shortDate, today, S, setOpen, el, svg, stepper, stat, kcal, fmtNum, pct, dateTitle, wOut, wIn, wUnit, amountText, mealName, reasonName, arrange, habitsOnly } from '../ui.js';
+import { shortDate, today, S, setOpen, el, svg, stepper, kcal, fmtNum, dateTitle, wOut, wIn, wUnit, amountText, mealName, reasonName, arrange, habitsOnly } from '../ui.js';
 import { viewAdd } from './add.js';
 import { dayHabits, outcomeRow, habitDetails, extraCards, workoutCards, addRow } from './habits.js';
 import { OUTCOMES } from '../habit-store.js';
@@ -41,21 +41,6 @@ function summaryCard() {
     any && (has || headShown) ? el('p', { class: 'sum-more', text: posts.length ? 'Allt du ätit i dag ▾' : 'Mer ▾' }) : null),
     posts.length ? [dayList(posts), el('button', { class: 'link dl-ai', 'data-act': 'dayai', text: '📋 Kopiera för kontroll med AI' })] : null,
     any ? el('button', { class: 'link danger dl-clear', 'data-act': 'clearday', text: '🗑 Rensa dagen' }) : null));   // 2026-11-21: Rensa dagen i listan
-}
-// Snabbval av takt (2026-11-21): 0,25 / 0,5 / 1 kg och 1 % per vecka, bara de som är ≤ 1 % av vikten.
-function goalChips(e) {
-  const cur = currentWeight(S.state);
-  if (cur == null) return null;
-  const max = Math.floor(cur * 0.01 * 100) / 100, g = S.state.wgoal;
-  const opts = [0.25, 0.5, 1].filter((r) => r <= max + 1e-9);
-  if (!opts.includes(max)) opts.push(max);
-  const r2 = (v) => fmtNum(Math.round(wOut(v) * 100) / 100, 2);
-  return el('div', {},
-    el('p', { class: 'small', text: 'Mål – gå ner per vecka:' }),
-    el('div', { class: 'chips en-chips' }, opts.map((r) => el('button', {
-      class: 'chip' + (g && !g.date && (r === max ? g.pct === 1 : g.pct == null && Math.abs(g.rate - r) < 0.005) ? ' on' : ''), 'data-act': 'wgquick', 'data-val': r, 'data-pct': r === max ? '1' : null,
-      text: r === max ? `1 % (${r2(r)} ${wUnit()})` : `${r2(r)} ${wUnit()}`,
-    }))));
 }
 // Dagens mål överst (2026-11-21): kalorimålet, annars förbrukning + viktmålets kcal/dag (kvalitet ≥ 25 %).
 let headShown = false;   // städning 2026-11-21: visar dagkortet redan dagens kcal, hoppar kortet nedan över summan
@@ -97,19 +82,6 @@ function dayNote() {
   const text = d.reason === 'missing' ? 'Fyll i det som har orange ram, annars räknas dagen inte i statistiken.'   // 2026-11-22: ramarna visar var
     : `Under 800 kcal – dagen räknas inte i statistiken. Fattas något? Använd snabbvalen.`;
   return el('p', { class: 'day-note small', text });
-}
-// 2026-11-21: förbrukningen i klartext under dagens kalorier (bara idag, kvalitet ≥ 25 %).
-function energyHint() {
-  if (S.current !== today()) return null;
-  const e = energyEstimate(S.state, today());
-  if (!e || !e.ready || e.quality < 0.25) return null;
-  const r50 = (x) => Math.round(x / 50) * 50, p = weightPlan(S.state.wgoal, currentWeight(S.state), today());
-  const q = el('p', { class: 'muted small', text: `Kvalitet ${Math.round(e.quality * 100)} % – se Trend.` });
-  // Med viktmål (städning 2026-11-21): inget kort – siffrorna står överst i dagkortet.
-  if (p && !p.reached) return null;
-  return el('div', { class: 'card en-hint' },
-    el('p', {}, el('span', { text: 'Utifrån din loggning och vikt håller du vikten på' }), ' ', el('strong', { text: `≈ ${kcal(r50(e.tdee))} kcal/dag` }), '.'),
-    goalChips(e), q);
 }
 // Sammanställning: en rad per livsmedel/rätt (samma ref och samma enhet slås ihop), störst kcal först.
 // 2026-11-18: dagen som text – för att låta en AI (t.ex. Gemini) räkna på samma dag och jämföra.

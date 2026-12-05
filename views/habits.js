@@ -1,7 +1,7 @@
 // Vanor och träning i Idag (porterat från follow-diet-tracker/views/today.js). Rendering via el() only.
 import { OUTCOMES } from '../habit-store.js';
 import { weekStart, QUICK_ADD, quickGroup, quickById, postN } from '../store.js';
-import { S, el, kcal, reasonName, isCardio, goals, sessionText, dUnit, fmtNum, wOut, wUnit } from '../ui.js';
+import { S, el, kcal, isCardio, goals, sessionText, dUnit, fmtNum, wOut, wUnit } from '../ui.js';
 
 export const dayHabits = () => S.state.habits[S.current] || {};
 
