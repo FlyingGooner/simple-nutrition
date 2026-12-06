@@ -868,7 +868,8 @@ details[open] > :not(summary) { animation: m3e-in .35s var(--spring); }
 .wk-table .dt-vs { font-size: .75rem; line-height: 1.1; }
 .wk-table .delta.up { color: var(--cheat); }
 /* Senaste: markera flera (2026-11-23) */
-.pick-li { display: flex; align-items: center; gap: 8px; }
+.pick-li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.relog-oc { margin: -4px 0 6px 36px; }
 .pick-li .food-row { flex: 1; min-width: 0; }
 .pick-box { flex: none; width: 28px; height: 28px; min-height: 0; padding: 0; border-radius: 8px; border: 2px solid var(--muted); background: transparent; color: var(--on-primary); font-weight: 700; line-height: 1; }
 .pick-li.on .pick-box { background: var(--primary); border-color: var(--primary); }

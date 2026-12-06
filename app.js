@@ -1,7 +1,7 @@
 // Simple nutrition – no external calls, localStorage only. See CLAUDE.md. Views in views/*.js, shared state in ui.js.
 import { load, save, validate, validDate, currentWeight, weightPlan, addDays, weekStart, setGoal, findRef, cleanText, uid, dishTotal } from './store.js';
 import { numFmt, today, S, setOpen, kcal, dateTitle, parseNum, wType, isCardio, parseDur, fmtNum, amountText, layoutOf, LAYOUT_VIEWS } from './ui.js';
-import { lastPost, QUICK_ADD, setLevel, dropLevels, quickGroup, EST_MAX } from './store.js';
+import { lastPost, pastOutcome, QUICK_ADD, setLevel, dropLevels, quickGroup, EST_MAX } from './store.js';
 import { mealName, wIn, wOut, wUnit, shortDate, dIn, dUnit, setUnits, setTrack } from './ui.js';
 import { topLayer, layerDepth, closeTop, dishDirty, defaultQuickG, syncDialogs } from './nav.js';
 import { viewToday, dayPosts, dayText, openWeightDialog } from './views/today.js';
@@ -471,6 +471,20 @@ app.addEventListener('click', (ev) => {
       if (!src) return;
       const post = { ...src, id: uid(), m: S.add.meal, n: [...src.n], ...(src.u ? { u: [...src.u] } : {}) };
       if (addPost(post)) logged(post.name);
+      return;
+    }
+    case 'relogoc': {   // 2026-12-06: lägg till + samma utfall som förra gången
+      const src = Object.values(S.state.log).flat().find((x) => x.id === id), o = src && pastOutcome(S.state, id);
+      if (!src) return;
+      const meal = S.add.meal, post = { ...src, id: uid(), m: meal, n: [...src.n], ...(src.u ? { u: [...src.u] } : {}) };
+      if (!addPost(post)) return;
+      if (o) {
+        const day = (S.state.habits[S.current] ??= {}), name = S.state.meals.find((m) => m.id === meal)?.name ?? day[meal]?.name;
+        day[meal] = { ...day[meal], outcome: o.outcome, ...(name ? { name } : {}) };
+        if (o.reason) day[meal].reason = o.reason; else delete day[meal].reason;
+        dropLevels(S.state, S.current, meal, o.outcome === 'cheat' ? quickGroup(o.reason, false) : null);
+      }
+      logged(post.name);
       return;
     }
     case 'relogsel': {

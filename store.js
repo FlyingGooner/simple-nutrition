@@ -491,6 +491,17 @@ export function recent(state, max = 20, meal = null) {
   return out;
 }
 
+// Senaste (2026-12-06): utfallet (Enligt plan / Fusk + orsak) på måltiden där posten loggades, eller null.
+export function pastOutcome(state, postId) {
+  for (const k of Object.keys(state.log)) {
+    const p = state.log[k].find((x) => x.id === postId);
+    if (!p) continue;
+    const e = state.habits[k]?.[p.m];
+    return e && (e.outcome === 'followed' || e.outcome === 'cheat') ? { outcome: e.outcome, reason: e.outcome === 'cheat' && state.settings.reasons?.some((r) => r.id === e.reason) ? e.reason : undefined } : null;
+  }
+  return null;
+}
+
 /* ---------- Export / import (U5, STANDARD 5) ---------- */
 // Text → { data, posts, weights, dishes, first, last, skipped, exported } or { error }. Saves nothing.
 export function importText(text) {

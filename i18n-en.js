@@ -112,7 +112,7 @@ I18N.add({
   'Inget kalorimål från idag': 'No calorie goal from today',
   'Ange ett mål mellan 500 och 10 000 kcal, eller tomt för inget mål': 'Enter a goal between 500 and 10,000 kcal, or empty for no goal',
   'Målen sparade från idag': 'Goals saved from today',
-  'Hoppade över': 'Skipped', 'Enligt plan': 'On plan', 'Fusk': 'Cheat',
+  'Hoppade över': 'Skipped', 'Enligt plan': 'On plan', 'Fusk': 'Cheat', 'Lägg till med utfall': 'Add with outcome',
   'Mellanmål': 'Snack', 'Frukost': 'Breakfast', 'Lunch': 'Lunch', 'Middag': 'Dinner', 'Kvällsmat': 'Supper', 'Måltid': 'Meal', 'Extra': 'Extra', 'Övrigt': 'Other',
   'Utemat': 'Eating out', 'Utelunch': 'Lunch out', 'Bortbjuden': 'Invited out', 'Sug': 'Craving', 'Socialt': 'Social', 'Snacks': 'Snacks', 'Annat': 'Other',
   'Push': 'Push', 'Pull': 'Pull', 'Ben': 'Legs', 'Intervaller': 'Intervals', 'Löpning': 'Running',
