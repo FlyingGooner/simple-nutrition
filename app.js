@@ -483,6 +483,7 @@ app.addEventListener('click', (ev) => {
         day[meal] = { ...day[meal], outcome: o.outcome, ...(name ? { name } : {}) };
         if (o.reason) day[meal].reason = o.reason; else delete day[meal].reason;
         dropLevels(S.state, S.current, meal, o.outcome === 'cheat' ? quickGroup(o.reason, false) : null);
+        setOpen.delete(`meal-${S.current}-${meal}`); setOpen.delete(`food-${S.current}-${meal}`);   // klar måltid fälls ihop direkt
       }
       logged(post.name);
       return;
