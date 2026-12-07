@@ -868,12 +868,11 @@ details[open] > :not(summary) { animation: m3e-in .35s var(--spring); }
 .wk-table .dt-vs { font-size: .75rem; line-height: 1.1; }
 .wk-table .delta.up { color: var(--cheat); }
 /* Senaste: markera flera (2026-11-23) */
-.pick-li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.relog-oc { margin: -4px 0 6px 36px; }
+.pick-li { display: flex; align-items: center; gap: 8px; }
 .pick-li .food-row { flex: 1; min-width: 0; }
 .pick-box { flex: none; width: 28px; height: 28px; min-height: 0; padding: 0; border-radius: 8px; border: 2px solid var(--muted); background: transparent; color: var(--on-primary); font-weight: 700; line-height: 1; }
 .pick-li.on .pick-box { background: var(--primary); border-color: var(--primary); }
-.pick-bar { position: sticky; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 5; display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; padding: 8px; border-radius: 999px; background: var(--surface, var(--bg)); box-shadow: 0 2px 10px rgb(0 0 0 / .25); }
+.pick-bar { position: sticky; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 5; display: grid; gap: 6px; margin-top: 8px; padding: 8px 12px 12px; border-radius: 24px; background: var(--surface, var(--bg)); box-shadow: 0 2px 10px rgb(0 0 0 / .25); }
 
 /* ==========================================================================
    Material 3 – strikt (2026-11-23). Samma lager sist i alla appar. Följer
@@ -969,3 +968,9 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; u
 /* Utan vanekolumn (omg. 3, 2026-12-05): Dag till vänster, resten högerställt i lika breda kolumner. */
 .wk-table.day-table.no-hab th:nth-child(n), .wk-table.day-table.no-hab td:nth-child(n) { width: auto; text-align: right; }
 .wk-table.day-table.no-hab th:first-child, .wk-table.day-table.no-hab td:first-child { width: 22%; text-align: left; }
+
+.pick-bar-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pick-bar-sum { font-weight: 600; }
+.pick-bar-btns { display: flex; gap: 6px; }
+.pick-bar-btns .btn { flex: 1 1 auto; min-width: 0; min-height: 40px; padding: 0 10px; font-size: .875rem; white-space: nowrap; }
+.pick-bar-btns .pick-plain { border: 1px solid var(--outline-variant); }

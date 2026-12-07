@@ -1,6 +1,6 @@
 // View: Lägg till – shown in place of Idag (or of the dish editor when adding an ingredient: S.add.target === 'dish').
 // Tabs Senaste, Varor, Rätter. Search results are redrawn into #add-results on input, so the search field keeps focus.
-import { searchFoods, recent, findRef, postN, QUICK_ADD, OUTCOMES, pastOutcome } from '../store.js';
+import { searchFoods, recent, findRef, postN, QUICK_ADD, OUTCOMES } from '../store.js';
 import { S, el, kcal, fmtNum, amountText, mealName, parseNum, imperial, OZ, FLOZ, CUP } from '../ui.js';
 import { dishResults, dishPickCard } from './dishes.js';
 
@@ -66,24 +66,22 @@ export function resultsList() {
     if (!list.length) return [el('p', { class: 'muted small', text: 'Inget loggat ännu. Sök under Varor.' })];
     // Flera åt gången (2026-11-23): bocka i rutan till vänster, sedan Lägg till; tryck på raden = lägg till bara den.
     const sel = a.sel || [], chosen = list.filter((p) => sel.includes(p.id));
-    // 2026-12-06: lägg till och välj Enligt plan/Fusk direkt, som förra gången (inte i extra fusk eller ingrediens).
-    const ocOk = !String(a.meal).startsWith('extra-'), cur = S.state.habits[S.current]?.[a.meal];
-    const ocBtn = (p) => {
-      const o = ocOk && pastOutcome(S.state, p.id);
-      if (!o || (cur && cur.outcome === o.outcome && cur.reason === o.reason)) return null;
-      const r = o.reason && S.state.settings.reasons?.find((x) => x.id === o.reason);
-      return el('button', { class: 'chip relog-oc', 'data-act': 'relogoc', 'data-id': p.id, 'aria-label': 'Lägg till med utfall' },
-        `+ ${OUTCOMES[o.outcome].icon} `, el('span', { text: OUTCOMES[o.outcome].label }), r ? ' · ' : null, r ? el('span', { text: r.label }) : null);
-    };
     return [el('ul', { class: 'posts' }, list.map((p) => { const on = sel.includes(p.id);
       return el('li', { class: 'pick-li' + (on ? ' on' : '') },
         el('button', { class: 'pick-box', 'data-act': 'relogsel', 'data-id': p.id, role: 'checkbox', 'aria-checked': String(on), 'aria-label': 'Markera ' + p.name, text: on ? '✓' : '' }),
         el('button', { class: 'food-row', 'data-act': 'relog', 'data-id': p.id },
           el('span', { class: 'post-name' }, p.name, el('small', { text: amountText(p) })),
-          el('span', { class: 'post-kcal', text: kcal(postN(p)[0]) })), ocBtn(p)); })),
+          el('span', { class: 'post-kcal', text: kcal(postN(p)[0]) })), ); })),
+      // 2026-12-07: bocka i en eller flera, lägg till och välj gärna ✅/🍰 samtidigt (inte i extra fusk).
       chosen.length ? el('div', { class: 'pick-bar' },
-        el('button', { class: 'btn btn-text', 'data-act': 'relogclear', text: 'Avmarkera' }),
-        el('button', { class: 'btn btn-filled', 'data-act': 'relogmany', text: `Lägg till ${chosen.length} (${kcal(chosen.reduce((x, p) => x + postN(p)[0], 0))} kcal)` })) : null];
+        el('div', { class: 'pick-bar-top' },
+          el('span', { class: 'pick-bar-sum', text: `${chosen.length} valda · ${kcal(chosen.reduce((x, p) => x + postN(p)[0], 0))} kcal` }),
+          el('button', { class: 'btn btn-text', 'data-act': 'relogclear', text: 'Avmarkera' })),
+        el('div', { class: 'pick-bar-btns' },
+          el('button', { class: 'btn btn-text pick-plain', 'data-act': 'relogmany', text: 'Lägg till' }),
+          String(a.meal).startsWith('extra-') ? null : [
+            el('button', { class: 'btn btn-filled', 'data-act': 'relogmany', 'data-val': 'followed' }, `${OUTCOMES.followed.icon} `, el('span', { text: OUTCOMES.followed.label })),
+            el('button', { class: 'btn btn-filled', 'data-act': 'relogmany', 'data-val': 'cheat' }, `${OUTCOMES.cheat.icon} `, el('span', { text: OUTCOMES.cheat.label }))])) : null];
   }
   if (!a.q.trim()) return [el('p', { class: 'muted small', text: 'Skriv t.ex. mjölk, kyckling eller havregryn.' })];
   const r = searchFoods(S.state, a.q, a.all);

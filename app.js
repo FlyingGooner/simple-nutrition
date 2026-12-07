@@ -202,7 +202,10 @@ function addPost(p) {
 }
 function logged(name) {
   const meal = S.add?.meal;
-  if (String(meal).startsWith('extra-')) S.xopen = null; S.add = null; buzz(); persist(); render();
+  if (String(meal).startsWith('extra-')) S.xopen = null;
+  const e = S.state.habits[S.current]?.[meal];   // 2026-12-07: ifylld måltid fälls ihop när maten lagts till
+  if (e && (e.outcome !== 'cheat' || e.reason)) { setOpen.delete(`meal-${S.current}-${meal}`); setOpen.delete(`food-${S.current}-${meal}`); }
+  S.add = null; buzz(); persist(); render();
   snackbar(`${name} lades till`, null, null, 2500);
 }
 function openAdd(target, meal) {
@@ -473,21 +476,6 @@ app.addEventListener('click', (ev) => {
       if (addPost(post)) logged(post.name);
       return;
     }
-    case 'relogoc': {   // 2026-12-06: lägg till + samma utfall som förra gången
-      const src = Object.values(S.state.log).flat().find((x) => x.id === id), o = src && pastOutcome(S.state, id);
-      if (!src) return;
-      const meal = S.add.meal, post = { ...src, id: uid(), m: meal, n: [...src.n], ...(src.u ? { u: [...src.u] } : {}) };
-      if (!addPost(post)) return;
-      if (o) {
-        const day = (S.state.habits[S.current] ??= {}), name = S.state.meals.find((m) => m.id === meal)?.name ?? day[meal]?.name;
-        day[meal] = { ...day[meal], outcome: o.outcome, ...(name ? { name } : {}) };
-        if (o.reason) day[meal].reason = o.reason; else delete day[meal].reason;
-        dropLevels(S.state, S.current, meal, o.outcome === 'cheat' ? quickGroup(o.reason, false) : null);
-        setOpen.delete(`meal-${S.current}-${meal}`); setOpen.delete(`food-${S.current}-${meal}`);   // klar måltid fälls ihop direkt
-      }
-      logged(post.name);
-      return;
-    }
     case 'relogsel': {
       const sel = S.add.sel || (S.add.sel = []), i = sel.indexOf(id);
       if (i >= 0) sel.splice(i, 1); else sel.push(id);
@@ -495,13 +483,22 @@ app.addEventListener('click', (ev) => {
     }
     case 'relogclear': { S.add.sel = []; const y = scrollY; render(); scrollTo(0, y); return; }
     case 'relogmany': {
-      const all = Object.values(S.state.log).flat(), names = [];
+      const all = Object.values(S.state.log).flat(), names = [], meal = S.add.meal, srcs = [];
       for (const sid of S.add.sel || []) {
         const src = all.find((x) => x.id === sid);
         if (!src) continue;
-        const post = { ...src, id: uid(), m: S.add.meal, n: [...src.n], ...(src.u ? { u: [...src.u] } : {}) };
+        const post = { ...src, id: uid(), m: meal, n: [...src.n], ...(src.u ? { u: [...src.u] } : {}) };
         if (!addPost(post)) break;
-        names.push(post.name);
+        names.push(post.name); srcs.push(sid);
+      }
+      if (names.length && (val === 'followed' || val === 'cheat') && !String(meal).startsWith('extra-')) {
+        // Fusk: orsaken från förra gången om de valda varorna hade samma orsak, annars väljs den på måltiden.
+        const rs = [...new Set(srcs.map((sid) => pastOutcome(S.state, sid)).filter((o) => o?.outcome === 'cheat').map((o) => o.reason))];
+        const reason = val === 'cheat' && rs.length === 1 ? rs[0] : undefined;
+        const day = (S.state.habits[S.current] ??= {}), name = S.state.meals.find((m) => m.id === meal)?.name ?? day[meal]?.name;
+        day[meal] = { ...day[meal], outcome: val, ...(name ? { name } : {}) };
+        if (reason) day[meal].reason = reason; else if (val !== 'cheat' || day[meal].reason == null) delete day[meal].reason;
+        dropLevels(S.state, S.current, meal, val === 'cheat' ? quickGroup(day[meal].reason, false) : null);
       }
       if (names.length) logged(names.length === 1 ? names[0] : `${names.length} poster`);
       return;
