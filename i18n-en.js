@@ -346,7 +346,7 @@ I18N.add({
   [/^(.+) – (Lätt|Standard|Tung|Lite|Mellan|Mycket)$/, '$1 – $2'],
   [/^(\d+) poster lades till$/, '$1 items added'],
   [/^Lägg till (\d+) \((.+) kcal\)$/, 'Add $1 ($2 kcal)'],
-  [/^(\d+) valda · (.+) kcal$/, '$1 selected · $2 kcal'],
+  [/^(\d+) valda? · (.+) kcal$/, '$1 selected · $2 kcal'],
   [/^Markera (.+)$/, 'Select $1'],
   [/^Mot vägningen (\d+) dagar innan$/, 'Vs. the weigh-in $1 days before'],
   [/^(.+) lades till$/, '$1 added'],

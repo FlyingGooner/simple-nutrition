@@ -75,13 +75,13 @@ export function resultsList() {
       // 2026-12-07: bocka i en eller flera, lägg till och välj gärna ✅/🍰 samtidigt (inte i extra fusk).
       chosen.length ? el('div', { class: 'pick-bar' },
         el('div', { class: 'pick-bar-top' },
-          el('span', { class: 'pick-bar-sum', text: `${chosen.length} valda · ${kcal(chosen.reduce((x, p) => x + postN(p)[0], 0))} kcal` }),
+          el('span', { class: 'pick-bar-sum', text: `${chosen.length} ${chosen.length === 1 ? 'vald' : 'valda'} · ${kcal(chosen.reduce((x, p) => x + postN(p)[0], 0))} kcal` }),
           el('button', { class: 'btn btn-text', 'data-act': 'relogclear', text: 'Avmarkera' })),
         el('div', { class: 'pick-bar-btns' },
           el('button', { class: 'btn btn-text pick-plain', 'data-act': 'relogmany', text: 'Lägg till' }),
           String(a.meal).startsWith('extra-') ? null : [
-            el('button', { class: 'btn btn-filled', 'data-act': 'relogmany', 'data-val': 'followed' }, `${OUTCOMES.followed.icon} `, el('span', { text: OUTCOMES.followed.label })),
-            el('button', { class: 'btn btn-filled', 'data-act': 'relogmany', 'data-val': 'cheat' }, `${OUTCOMES.cheat.icon} `, el('span', { text: OUTCOMES.cheat.label }))])) : null];
+            el('button', { class: 'btn btn-filled pick-oc', 'data-act': 'relogmany', 'data-val': 'followed' }, `${OUTCOMES.followed.icon} `, el('span', { text: OUTCOMES.followed.label })),
+            el('button', { class: 'btn btn-filled pick-oc', 'data-act': 'relogmany', 'data-val': 'cheat' }, `${OUTCOMES.cheat.icon} `, el('span', { text: OUTCOMES.cheat.label }))])) : null];
   }
   if (!a.q.trim()) return [el('p', { class: 'muted small', text: 'Skriv t.ex. mjölk, kyckling eller havregryn.' })];
   const r = searchFoods(S.state, a.q, a.all);

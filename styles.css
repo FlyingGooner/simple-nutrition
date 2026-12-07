@@ -872,7 +872,7 @@ details[open] > :not(summary) { animation: m3e-in .35s var(--spring); }
 .pick-li .food-row { flex: 1; min-width: 0; }
 .pick-box { flex: none; width: 28px; height: 28px; min-height: 0; padding: 0; border-radius: 8px; border: 2px solid var(--muted); background: transparent; color: var(--on-primary); font-weight: 700; line-height: 1; }
 .pick-li.on .pick-box { background: var(--primary); border-color: var(--primary); }
-.pick-bar { position: sticky; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 5; display: grid; gap: 6px; margin-top: 8px; padding: 8px 12px 12px; border-radius: 24px; background: var(--surface, var(--bg)); box-shadow: 0 2px 10px rgb(0 0 0 / .25); }
+.pick-bar { position: sticky; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 5; display: grid; gap: 6px; margin-top: 8px; padding: 8px 12px 12px; border-radius: 24px; border: 1px solid var(--outline-variant); background: var(--surface-container-high, var(--surface, var(--bg))); box-shadow: 0 4px 16px rgb(0 0 0 / .18); }
 
 /* ==========================================================================
    Material 3 – strikt (2026-11-23). Samma lager sist i alla appar. Följer
@@ -969,8 +969,10 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; u
 .wk-table.day-table.no-hab th:nth-child(n), .wk-table.day-table.no-hab td:nth-child(n) { width: auto; text-align: right; }
 .wk-table.day-table.no-hab th:first-child, .wk-table.day-table.no-hab td:first-child { width: 22%; text-align: left; }
 
-.pick-bar-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.pick-bar-sum { font-weight: 600; }
-.pick-bar-btns { display: flex; gap: 6px; }
-.pick-bar-btns .btn { flex: 1 1 auto; min-width: 0; min-height: 40px; padding: 0 10px; font-size: .875rem; white-space: nowrap; }
-.pick-bar-btns .pick-plain { border: 1px solid var(--outline-variant); }
+.pick-bar-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-left: 4px; }
+.pick-bar-sum { font-size: .875rem; font-weight: 600; color: var(--on-surface-variant, var(--muted)); }
+.pick-bar-top .btn { min-height: 36px; padding: 0 8px; font-size: .875rem; }
+.pick-bar-btns { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 8px; }
+.pick-bar-btns .btn { min-width: 0; min-height: 44px; padding: 0 8px; border: 0; font-size: .9rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: none; }
+.pick-bar-btns .pick-plain { border: 1px solid var(--outline-variant); background: transparent; color: var(--primary); }
+.pick-bar-btns .pick-oc { background: var(--secondary-container); color: var(--on-secondary-container); }
