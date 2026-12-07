@@ -125,6 +125,12 @@ export function kcalWeightChart(from, n = 7) {
     el('p', { class: 'kw-legend' },
       // Omg. 8 (2026-12-05): utan klara matdagar ingen stapelrad ("kcal per dag" sa inget).
       ((ok) => ok.length ? el('span', { class: 'lg-item' }, el('span', { class: 'lg-bar' }), el('span', { text: `ätit i snitt ${kcal(ok.reduce((x, y) => x + y, 0) / ok.length)} kcal/dag` })) : null)(kc.filter((v, i) => v && dayCheck(S.state, days[i], t).ok)),   // snittet för klara dagar (2026-11-22)
+      // Extra fusk (2026-12-07): hur mycket av snittet som var extra fusk, på samma klara dagar.
+      ((ix) => { if (!ix.length) return null;
+        const x = ix.reduce((a, i) => a + sumN((S.state.log[days[i]] || []).filter((p) => String(p.m).startsWith('extra-')))[0], 0) / ix.length;
+        const all = ix.reduce((a, i) => a + kc[i], 0) / ix.length;
+        return x >= 1 ? el('span', { class: 'lg-item' }, el('span', { class: 'lg-extra', text: '🍰' }), el('span', { text: `varav extra fusk ${kcal(x)} kcal/dag (${Math.round(x / all * 100)} %)` })) : null;
+      })(days.map((_, i) => i).filter((i) => kc[i] && dayCheck(S.state, days[i], t).ok)),
       // Ljus stapel (2026-11-22): idag eller en dag som saknar måltider räknas inte än.
       // 2026-12-04 (omg. 2): raden för ej klar dag bort – den ljusa stapeln förklaras i Hjälp.
       goal ? el('span', { class: 'lg-item' }, el('span', { class: 'lg-goal' }), el('span', { text: `🎯 mål ≈ ${kcal(goal)} kcal/dag` }))
