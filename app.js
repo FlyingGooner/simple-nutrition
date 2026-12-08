@@ -11,7 +11,7 @@ import { viewTrend } from './views/trend.js';
 import { viewHistory } from './views/history.js';
 import { viewSettings } from './views/settings.js';
 import { PLAN_MAX } from './habit-store.js';
-import { newDraft, draftFrom, dishQ, dishUnit } from './views/dishes.js';
+import { newDraft, draftFrom, dishQ, dishUnit, dishShopText } from './views/dishes.js';
 import { initData, saveBackup, maybeAskBackup, readBackup, openImport, rememberPassword, copyPassword, ownPassword, exportCsv } from './views/data.js';
 
 document.getElementById('version').textContent = 'v' + self.APP_VERSION;
@@ -269,6 +269,12 @@ app.addEventListener('click', (ev) => {
     case 'next': if (S.current < today()) S.current = addDays(S.current, 1); resetDay(); break;
     case 'today': S.current = today(); resetDay(); break;
     case 'popen': S.open = S.open === id ? null : id; break;
+    case 'dshop': {   // 2026-12-08: rättens ingredienser som inköpslista (dela eller kopiera)
+      if (!S.dish?.items?.length) return;
+      const text = dishShopText(S.dish), copy = () => (navigator.clipboard ? navigator.clipboard.writeText(text).then(() => snackbar('Kopierad – klistra in under Importera text i Shopping buddy', null, null, 3500), () => snackbar('Kunde inte kopiera', null, null, 3000)) : snackbar('Kunde inte kopiera', null, null, 3000));
+      if (navigator.share) navigator.share({ text }).catch((e) => { if (e?.name !== 'AbortError') copy(); }); else copy();
+      return;
+    }
     case 'dayai': {   // 2026-11-18: dela (telefonens delameny, t.ex. till Gemini) eller kopiera dagen som text
       const text = dayText(), copy = () => (navigator.clipboard ? navigator.clipboard.writeText(text).then(() => snackbar('Dagen är kopierad – klistra in den i Gemini', null, null, 3500), () => snackbar('Kunde inte kopiera', null, null, 3000)) : snackbar('Kunde inte kopiera', null, null, 3000));
       if (navigator.share) navigator.share({ text }).catch((e) => { if (e?.name !== 'AbortError') copy(); }); else copy();

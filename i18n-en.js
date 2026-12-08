@@ -507,3 +507,4 @@ I18N.add({
   [/^Målvikt \((\S+), valfritt\)$/, 'Goal weight ($1, optional)'],
 ]);
 I18N.add({ 'Inget loggat de här veckorna.': 'Nothing logged in these weeks.', '(den här)': '(this one)' });
+I18N.add({ '🛒 Kopiera som inköpslista': '🛒 Copy as shopping list', 'Kopierad – klistra in under Importera text i Shopping buddy': 'Copied – paste it under Import text in Shopping buddy' });

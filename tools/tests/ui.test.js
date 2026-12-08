@@ -329,6 +329,16 @@ T.test('ändrad rätt påverkar inte loggad dag', async () => {
   q('[data-act="dsave"]').click();
   T.eq(stored().log['2026-11-09'].at(-1).n[0], n0);
 });
+T.test('rätt: 🛒 Kopiera som inköpslista ger en vara per rad (2026-12-08)', async () => {
+  await tab('settings');
+  q('[data-act="dedit"]').click(); await T.wait();
+  let got = null; const sh = navigator.share; navigator.share = undefined;
+  const cb = navigator.clipboard; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: (t) => { got = t; return Promise.resolve(); } } });
+  q('[data-act="dshop"]').click(); await T.wait();
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: cb }); navigator.share = sh;
+  T.ok(got && got.split('\n').every((l) => /^\d+ g [^,]+$/.test(l)), String(got));
+  q('[data-act="dcancel"]').click(); await T.wait();
+});
 T.test('spara måltid som rätt (+🍲) öppnar editorn med varorna', async () => {
   await tab('today');
   const btn = q('[data-act="mealdish"]'), mid = btn.dataset.id, mname = stored().meals.find((m) => m.id === mid).name;

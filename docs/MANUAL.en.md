@@ -48,6 +48,7 @@ The same text is in the app under **Settings → General → Help and manual** w
 - Log under **Add food → Dishes**: portions (½, 1, 2 …), share of the batch (e.g. 1/5) or grams of the cooked dish.
 - **Save a meal as a dish:** open 🍽 Food and tap **+🍲 Save as dish**, e.g. breakfast with 100 g yoghurt and 100 g granola. Give the dish a name and save.
 - If you change a dish later, days already logged are not affected.
+- **🛒 Copy as shopping list** in a dish shares or copies the ingredients, one per line (e.g. 500 g Minced beef). Paste them under Import text in Shopping buddy.
 
 ## Own products and search words
 - If a food is missing: add it under **Own products** with kcal, protein, carbs and fat per 100 g from the package, and preferably a measure (e.g. 1 pc = 40 g).

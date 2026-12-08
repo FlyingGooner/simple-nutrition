@@ -48,6 +48,7 @@ Samma text finns i appen under **Inställningar → Allmänt → Hjälp och manu
 - Logga under **Lägg till mat → Rätter**: portioner (½, 1, 2 …), andel av satsen (t.ex. 1/5) eller gram av färdig rätt.
 - **Spara en måltid som rätt:** fäll ut 🍽 Mat och tryck **+🍲 Spara som rätt**, t.ex. frukost med 100 g yoghurt och 100 g granola. Ge rätten ett namn och spara.
 - Ändrar du en rätt senare påverkas inte dagar som redan är loggade.
+- **🛒 Kopiera som inköpslista** i en rätt delar eller kopierar ingredienserna, en per rad (t.ex. 500 g Nötfärs). Klistra in dem under Importera text i Shopping buddy.
 
 ## Egna produkter och sökord
 - Saknas en vara: lägg in den under **Egna produkter** med kcal, protein, kolhydrater och fett per 100 g från förpackningen, och gärna ett mått (t.ex. 1 st = 40 g).

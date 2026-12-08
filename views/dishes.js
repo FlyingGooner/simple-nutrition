@@ -7,6 +7,8 @@ export const newDraft = () => ({ id: null, name: '', portions: 4, batch: true, c
 export const draftFrom = (d) => ({ id: d.id, name: d.name, portions: d.portions > 1 ? d.portions : 4, batch: d.portions > 1, cooked: d.cooked ? String(d.cooked) : '', items: d.items.map((x) => ({ ...x, n: [...x.n] })) });
 
 /* ---------- Editor ---------- */
+// Inköpslista (2026-12-08): "500 g Nötfärs" per rad; namnet bara fram till första kommatecknet (Shopping delar på komman).
+export const dishShopText = (d) => d.items.map((it) => `${Math.round(it.g)} g ${String(it.name).split(',')[0].trim()}`).join('\n');
 export function dishEditor() {
   const d = S.dish, tot = dishTotal(d), port = d.batch ? d.portions : 1;
   const cooked = parseNum(d.cooked);
@@ -43,7 +45,9 @@ export function dishEditor() {
       el('p', { class: 'import-error small', id: 'd-error', role: 'alert' }),
       el('div', { class: 'row-actions' },
         el('button', { class: 'weigh-save', 'data-act': 'dsave', text: 'Spara rätt' }),   // 2026-11-23: Spara först, Ta bort sist
-        d.id ? el('button', { class: 'link danger', 'data-act': 'ddel', text: 'Ta bort rätten' }) : el('span'))),
+        d.id ? el('button', { class: 'link danger', 'data-act': 'ddel', text: 'Ta bort rätten' }) : el('span')),
+      // 2026-12-08: ingredienserna som text (en per rad) för Importera text i Shopping buddy.
+      d.items.length ? el('button', { class: 'link', 'data-act': 'dshop', text: '🛒 Kopiera som inköpslista' }) : null),
   ];
 }
 
