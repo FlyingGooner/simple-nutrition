@@ -1,12 +1,13 @@
-// Startskydd (2026-11-22): startar inte app.js inom 4 s (t.ex. en trasig version i cachen) ber vi service workern
+// Startskydd (gemensam fil, ändra bara i template/): startar inte app.js inom 4 s (t.ex. en trasig version i cachen) ber vi service workern
 // om en ny version (den hämtar alla filer förbi webbläsarens cache) och laddar om när den är klar. Data rörs aldrig.
 (function () {
+  var key = ((document.currentScript && document.currentScript.dataset.prefix) || 'app') + '.bootfix';   // läses direkt, inte i setTimeout
   setTimeout(function () {
     var v = document.getElementById('version');
     if (!v || v.textContent) return;   // app.js har startat
     var main = document.querySelector('main') || document.body, p = document.createElement('p');
     p.className = 'card'; main.appendChild(p);
-    var once = false; try { once = sessionStorage.getItem('sn.bootfix') === '1'; sessionStorage.setItem('sn.bootfix', '1'); } catch (e) { /* ok */ }
+    var once = false; try { once = sessionStorage.getItem(key) === '1'; sessionStorage.setItem(key, '1'); } catch (e) { /* ok */ }
     if (once || location.protocol === 'file:' || !navigator.serviceWorker) {
       p.textContent = 'Appen kunde inte starta. ';
       var b = document.createElement('button'); b.className = 'link'; b.textContent = 'Försök igen';
