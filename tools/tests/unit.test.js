@@ -215,3 +215,13 @@ T.test('generiska namn: märken och mormors bort, sorter kvar (2026-11-28)', () 
   T.eq(genericName('Starkvin vitt rött vol. % 20 typ Portvin'), 'Starkvin vitt rött vol. % 20 typ Portvin');
   T.eq(genericName('Bröd vitt vete fibrer ca 2,5% typ baguette'), 'Bröd vitt vete fibrer ca 2,5% typ baguette');
 });
+T.test('sökning tål stavfel och visar senast använda först', () => {
+  T.ok(searchFoods(ST(), 'kyckilng').hits.some((f) => /kyckling/i.test(f.name)), 'kyckilng → kyckling');
+  T.ok(searchFoods(ST(), 'potatis').hits.length > 0, 'vanlig sökning');
+  T.eq(searchFoods(ST(), 'qqqqzz').hits.length, 0, 'inget skräp');
+  const st = ST(), h = searchFoods(st, 'mjölk').hits;
+  const last = h[h.length > 2 ? 2 : h.length - 1];
+  st.log = { '2026-12-01': [{ id: 'x1', m: 'm1', ref: last.v[0].ref, name: last.name, g: 100, n: [1, 1, 1, 1] }] };
+  const h2 = searchFoods(st, 'mjölk').hits;
+  T.ok(h2.indexOf(h2.find((f) => f.name === last.name)) <= h.indexOf(last), 'nyligen loggad flyttas fram');
+});

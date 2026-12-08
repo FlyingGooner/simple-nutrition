@@ -44,10 +44,9 @@ T.test('träningspass: gym kombineras, kondition med km och tid', () => {
   q('[data-act="wsave"]').click();
   T.eq(stored().workouts['2026-11-09'], [{ types: ['push', 'pull'] }, { types: ['run'], km: 5.2, sec: 1710 }]);
 });
-T.test('maten är hopfälld under måltiden', () => {
+T.test('tom måltid är en rad som öppnar Lägg till mat', () => {   // 2026-12-08: tom måltid = knapp (inte hopfälld lista)
   const d = q('.meal-food');
-  T.ok(d && !d.open, 'stängd från början');
-  T.ok(d.querySelector('[data-act="addopen"]'), '+ Lägg till mat finns i den');
+  T.ok(d && d.matches('button[data-act="addopen"]'), 'knappen Lägg till mat');
 });
 T.test('sök vara, välj variant och mått, kcal räknas och sparas', () => {
   q('[data-act="addopen"][data-id="m1"]').click();

@@ -424,6 +424,20 @@ function index() {
 }
 // Own products as foods (ref u:id).
 const ownFoods = (state) => state.foods.map((f) => ({ name: f.name, words: [f.name.toLowerCase()], v: [{ label: '', ref: 'u:' + f.id, n: f.n, u: f.u }], own: true }));
+// Stavfel (2026-12-08): ord med högst 1 fel (2 från 8 tecken) mot ordets början ger en svag träff (0,5).
+export function nearWord(w, q) {
+  if (q.length < 4) return false;
+  const max = q.length >= 8 ? 2 : 1, a = w.slice(0, q.length + max);
+  let prev = Array.from({ length: q.length + 1 }, (_, j) => j);
+  let best = Infinity;
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= q.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === q[j - 1] ? 0 : 1));
+    if (i >= q.length - max) best = Math.min(best, cur[q.length]);
+    prev = cur;
+  }
+  return best <= max;
+}
 function score(f, q) {
   let best = 0;
   for (const w of f.words) {
@@ -431,6 +445,7 @@ function score(f, q) {
     if (w.startsWith(q)) best = Math.max(best, 2);
     else if (w.includes(q)) best = Math.max(best, 1);
   }
+  if (!best && q.length >= 4 && f.words.some((w) => w.split(/[\s,]+/).some((x) => nearWord(x, q)))) best = 0.5;
   return best;
 }
 // Generiska namn (2026-11-28): Livsmedelsverkets namn nämner ibland märken ("typ Bregott", "typ Oumph®") eller "mormors".
@@ -448,8 +463,11 @@ export function searchFoods(state, text, all = false, max = 30) {
   const q = cleanText(text, 40).toLowerCase();
   if (!q) return { hits: [], more: 0 };
   const { core, products, more } = index();
+  // Senast använda först (2026-12-08): vid lika träff går en vara som loggats nyligen före.
+  const used = new Map(); recent(state, 60).forEach((p, i) => { if (!used.has(p.ref)) used.set(p.ref, i); });
+  const age = (f) => Math.min(...f.v.map((v) => used.get(v.ref) ?? 99));
   const rank = (list) => list.map((f) => [score(f, q), f]).filter(([s]) => s > 0)
-    .sort((a, b) => b[0] - a[0] || a[1].name.length - b[1].name.length).map(([, f]) => f);
+    .sort((a, b) => b[0] - a[0] || age(a[1]) - age(b[1]) || a[1].name.length - b[1].name.length).map(([, f]) => f);
   // Ordning: egna sökord och produkter, schablon, LV. Schablon och LV visas båda; schablonen först.
   const first = [...rank(ownFoods(state)), ...rank(products), ...rank(core)];
   const alias = state.aliases[q] ? findRef(state, state.aliases[q]) : null;
