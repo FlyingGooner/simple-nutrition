@@ -8,19 +8,20 @@
 (function () {
   'use strict';
   const mq = self.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
+  const dark = () => { const m = getComputedStyle(document.body).backgroundColor.match(/\d+(\.\d+)?/g); if (!m) return false; const [r, g, b] = m.map(Number); return (0.299 * r + 0.587 * g + 0.114 * b) < 128; };
   const reduced = () => !!(mq && mq.matches);
   const exact = () => navigator.webdriver && !self.M3_FORCE;
   const ROWS = 'li, tr, .card';
   const BARS = 'svg rect, [style*="width"], [style*="height"]';
   const SEL = '.on, .active, [aria-pressed="true"], [aria-checked="true"], [aria-selected="true"]';
   const NUM = /^(-?\d{1,3}(?:[   ]\d{3})+|-?\d+)(\s?[^\d\s]{0,6})$/;
-  let snapXY = [0, 0], main = null, snap = null, pending = null, busy = false, lastPt = null;
+  let chartUntil = 0, grown = new WeakSet(), snapXY = [0, 0], main = null, snap = null, pending = null, busy = false, lastPt = null;
 
   const path = (el) => { const p = []; while (el && el !== main) { const par = el.parentElement; if (!par) return null; p.push(Array.prototype.indexOf.call(par.children, el)); el = par; } return el === main ? p.reverse().join('.') : null; };
   const txt = (el) => (el ? el.textContent || '' : '').replace(/\s+/g, ' ').trim().slice(0, 160);
   // Kort känns igen på id eller rubrik (texten inuti ändras när en rad läggs till); rader på id eller text.
   const leaf = (el) => { while (el && el.firstElementChild) el = el.firstElementChild; return el; };   // kortets första text, t.ex. "Lunch"
-  const sigOf = (el) => el.tagName + '|' + (el.dataset.id || el.id || (el.classList.contains('card') ? 'card:' + (el.classList[1] || '') + ':' + txt(el.querySelector('h1, h2, h3') || leaf(el)).slice(0, 40).replace(/[\d\s.,:%+−-]+/g, '#') : txt(el)));
+  const sigOf = (el) => el.tagName + '|' + (el.dataset.id || el.id || (el.classList.contains('card') ? 'card:' + (el.classList[1] || '') + ':' + txt(leaf(el)).slice(0, 40).replace(/[\d\s.,:%+−-]+/g, '#') : txt(el)));
   const rows = () => Array.from(main.querySelectorAll(ROWS)).slice(0, 400).filter((r) => !r.classList.contains('m3-ghost'));
   const keyed = (list) => { const n = new Map(); return list.map((el) => { const s = sigOf(el); const k = s + '#' + (n.get(s) || 0); n.set(s, (n.get(s) || 0) + 1); return k; }); };
   const nums = () => { const m = new Map(); main.querySelectorAll('*').forEach((el) => { if (el.children.length || !el.textContent) return; const t = el.textContent.trim(); if (t.length < 16 && NUM.test(t)) m.set(path(el), t); }); return m; };
@@ -40,10 +41,17 @@
   function cls(el, c, ms) { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); setTimeout(() => el.classList.remove(c), ms); }
 
   // Ny vy: hela vyn glider (shared axis), korten tonar in ett i taget uppifrån (bara de som syns).
-  function viewIn(dir) {
+  function viewIn(dir, origin) {
     document.querySelectorAll('.m3-rip').forEach((r) => r.remove());   // ripple från en knapp som inte finns kvar
-    main.classList.remove('m3-fwd', 'm3-back', 'm3-fade'); void main.offsetWidth; main.classList.add(dir);
-    setTimeout(() => main.classList.remove(dir), 450);
+    // Barnen glider, inte main: en transform på main gör att fasta knappar (FAB) och klistrade rader hoppar under animeringen.
+    const kids = Array.from(main.children).filter((k) => !k.hidden && k.offsetParent !== null || getComputedStyle(k).position === 'fixed');
+    kids.forEach((k) => {
+      const pos = getComputedStyle(k).position;
+      if (pos === 'fixed' || pos === 'sticky') { cls(k, 'm3-fade', 450); return; }
+      if (origin) { const r = k.getBoundingClientRect(); k.style.transformOrigin = '50% ' + Math.round(origin.top + origin.height / 2 - r.top) + 'px'; cls(k, 'm3-expand', 450); setTimeout(() => { k.style.transformOrigin = ''; }, 460); return; }
+      cls(k, dir, 450);
+    });
+    if (origin) return growCharts();
     let i = 0;
     main.querySelectorAll('.card, section > h2, .view > *').forEach((c) => {
       if (i >= 8 || c.closest('[hidden]')) return; const r = c.getBoundingClientRect(); if (r.top > innerHeight || r.bottom < 0 || !r.height) return;
@@ -56,15 +64,31 @@
       const bs = navButtons(), b = bs[activeIdx(bs)]; if (!b) return;
       const pill = b.querySelector('.pill, :scope > span:first-child');
       if (pill) cls(pill, 'm3-pill', 450);
+      main.querySelectorAll('.fab, [class*="fab"]').forEach((f) => { if (getComputedStyle(f).position === 'fixed') cls(f, 'm3-pop', 400); });
     });
   }
-  function growCharts() {
+  // Vyns delar: barnen till main (eller till dess enda barn, några nivåer ner), med sin text.
+  function parts() {
+    let box = main; for (let i = 0; i < 3; i++) { const k = Array.from(box.children).filter((c) => !c.hidden); if (k.length !== 1) break; box = k[0]; }
+    return Array.from(box.children).filter((c) => !c.hidden).map((c) => [c, (c.textContent || '').replace(/\s+/g, ' ').trim()]);
+  }
+  function growCharts(late) {
+    if (!late) chartUntil = performance.now() + 1500;
     main.querySelectorAll('svg').forEach((s) => {
-      const r = s.getBoundingClientRect(); if (r.width < 80 || r.height < 40) return;
-      const bars = s.querySelectorAll('rect');
-      if (bars.length >= 3) bars.forEach((b, i) => { if (b.getBBox && b.getBBox().height > 1) { b.style.animationDelay = Math.min(i * 12, 240) + 'ms'; cls(b, 'm3-bar', 800); } });
+      const r = s.getBoundingClientRect(); if (r.width < 80 || r.height < 40 || (late && grown.has(s))) return; grown.add(s);
+      // Staplar (helst rect.bar): växer upp från nederkanten i en våg från vänster till höger. Bakgrunder och tryckytor rörs inte.
+      const all = Array.from(s.querySelectorAll('rect')), H = s.getBBox ? s.getBBox().height : 0;
+      let bars = all.filter((b) => b.classList.contains('bar'));
+      if (!bars.length) bars = all.filter((b) => !/\b(hit|band|bg)\b/.test(b.getAttribute('class') || '') && b.getBBox && b.getBBox().height > 1 && b.getBBox().height < H * 0.98);
+      const n = bars.length;
+      if (n >= 3) bars.forEach((b, i) => { b.style.animationDelay = Math.round(i / n * 260) + 'ms'; cls(b, 'm3-bar', 900); setTimeout(() => { b.style.animationDelay = ''; }, 900); });
       else if (s.querySelector('path, polyline')) cls(s, 'm3-reveal', 700);
     });
+    // HTML-staplar (höjd i %, t.ex. Power buddys månad): samma våg uppåt, grupperade per diagram.
+    const hb = Array.from(main.querySelectorAll('[style*="height"]')).filter((b) => /%$/.test(b.style.height) && !b.children.length && !(late && grown.has(b)));
+    const groups = new Map(); hb.forEach((b) => { const g = b.parentElement && b.parentElement.parentElement; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(b); });
+    groups.forEach((list) => { if (list.length < 3) return; const n = list.length; list.forEach((b, i) => { grown.add(b); b.style.transformOrigin = '50% 100%'; b.style.animationDelay = Math.round(i / n * 260) + 'ms'; cls(b, 'm3-bar', 900); setTimeout(() => { b.style.animationDelay = ''; }, 900); }); });
+    if (late) return;
     main.querySelectorAll('[style*="width"]').forEach((el) => { if (/%$/.test(el.style.width) && !el.children.length && el.offsetHeight <= 24) cls(el, 'm3-barx', 600); });
     main.querySelectorAll('.fab').forEach((f) => cls(f, 'm3-pop', 400));
   }
@@ -90,16 +114,24 @@
 
   function onMutate() {
     if (busy || !main) return;
+    // Diagram som ritas strax efter ett vybyte (data som läses in efteråt, t.ex. Power buddys månad) växer också fram.
+    if (!pending && performance.now() < chartUntil && !reduced()) { busy = true; try { growCharts(true); } finally { obs.takeRecords(); busy = false; } return; }
     const p = pending, s = snap; pending = null; snap = null;
     if (reduced() || !p || performance.now() - p.t > 800) return;
     busy = true;
     try {
       if (p.kind === 'tab') { viewIn(p.dir); return; }
+      if (p.kind === 'page') {   // bara delarna som ändrats glider; rubriker som är kvar står still
+        const now = parts(); let n = 0;
+        now.forEach(([el, t]) => { if (p.parts.some(([, o]) => o === t)) return; const pos = getComputedStyle(el).position; if (pos === 'fixed' || pos === 'sticky') return; cls(el, p.dir, 450); n++; });
+        if (!n) viewIn(p.dir); else growCharts();
+        return;
+      }
       if (!s) return;
       const rs = rows(), ks = keyed(rs), seen = new Set(ks);
       const added = rs.filter((r, i) => !s.rows.has(ks[i]));
       const gone = Array.from(s.rows).filter(([k]) => !seen.has(k)).map(([, o]) => o);
-      if ((added.length > 4 && added.length > rs.length / 2) || (gone.length + added.length > 2 && gone.length >= s.rows.size / 2 && added.length >= rs.length / 2)) { viewIn(p.from === 'pop' ? 'm3-back' : 'm3-fwd'); return; }   // stort byte = ny vy
+      if ((added.length > 4 && added.length > rs.length / 2) || (gone.length >= 2 && gone.length >= s.rows.size / 2 && added.length >= rs.length / 2)) { viewIn(p.from === 'pop' ? 'm3-back' : 'm3-fwd', p.origin); return; }   // stort byte = ny vy (från en rad: växer ut från raden)
       const done = new Map();
       rs.forEach((r, i) => {
         const o = s.rows.get(ks[i]); if (!o) return;
@@ -147,6 +179,8 @@
     if (reduced() || e.button > 0) return;
     const t = e.target.closest && e.target.closest('button, .btn, .chip, .seg, [role="button"], [role="tab"], summary, a[href], li[tabindex], label.row');
     if (!t || t.disabled || t.getAttribute('aria-disabled') === 'true') return;
+    // Ingen ripple i mörkt läge (en ljus platta ser billig ut) eller i menyraden (där växer markeringen i stället).
+    if (t.closest('.tabbar, #nav') || dark()) return;
     const r = t.getBoundingClientRect(); if (r.width < 8 || r.height < 8) return;
     const cs = getComputedStyle(t), host = t.closest('dialog[open]') || document.body;
     const box = document.createElement('div'); box.className = 'm3-rip'; box.setAttribute('aria-hidden', 'true');
@@ -188,9 +222,10 @@
       if (pg && main.contains(pg)) {
         const lab = (pg.getAttribute('aria-label') || pg.title || '') + ' ' + pg.textContent.trim();
         const back = /föreg|förra|tidigare|prev|previous|earlier|^\s*[◀‹←❮<]\s*$/i.test(lab), fwd = /nästa|senare|next|later|^\s*[▶›→❯>]\s*$/i.test(lab);
-        if (back !== fwd && lab.length < 40) { pending = { t: performance.now(), kind: 'tab', dir: fwd ? 'm3-fwd' : 'm3-back' }; return; }
+        if (back !== fwd && lab.length < 40) { pending = { t: performance.now(), kind: 'page', dir: fwd ? 'm3-fwd' : 'm3-back', parts: parts() }; return; }
       }
-      take(); pending = { t: performance.now(), kind: 'flip' };
+      const row = e.target.closest && e.target.closest(ROWS + ', .case-row, [class*="-row"]');
+      take(); pending = { t: performance.now(), kind: 'flip', origin: row && main.contains(row) ? row.getBoundingClientRect() : null };
     }, true);
     addEventListener('change', (e) => {
       take(); pending = { t: performance.now(), kind: 'flip' };
