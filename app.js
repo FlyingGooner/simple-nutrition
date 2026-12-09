@@ -151,7 +151,7 @@ addEventListener('popstate', (e) => {
     const wasPick = topLayer(S) === 'pick', y = S.add?.scroll || 0;
     while (layerDepth(S) > target && closeTop(S));
     histDepth = layerDepth(S);
-    for (const d of layerDialogs()) if (!S.dlg.includes(d.id)) d.close();   // rutor som Bakåt stängde
+    for (const d of layerDialogs()) if (!(S.dlg || []).includes(d.id)) d.close();   // rutor som Bakåt stängde (S.dlg saknas om ingen ruta öppnats än)
     render();
     scrollTo(0, wasPick && S.add ? y : 0);
     return;

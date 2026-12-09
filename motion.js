@@ -11,13 +11,16 @@
   const reduced = () => !!(mq && mq.matches);
   const exact = () => navigator.webdriver && !self.M3_FORCE;
   const ROWS = 'li, tr, .card';
+  const BARS = 'svg rect, [style*="width"], [style*="height"]';
+  const SEL = '.on, .active, [aria-pressed="true"], [aria-checked="true"], [aria-selected="true"]';
   const NUM = /^(-?\d{1,3}(?:[   ]\d{3})+|-?\d+)(\s?[^\d\s]{0,6})$/;
-  let main = null, snap = null, pending = null, busy = false, lastPt = null;
+  let snapXY = [0, 0], main = null, snap = null, pending = null, busy = false, lastPt = null;
 
   const path = (el) => { const p = []; while (el && el !== main) { const par = el.parentElement; if (!par) return null; p.push(Array.prototype.indexOf.call(par.children, el)); el = par; } return el === main ? p.reverse().join('.') : null; };
   const txt = (el) => (el ? el.textContent || '' : '').replace(/\s+/g, ' ').trim().slice(0, 160);
   // Kort känns igen på id eller rubrik (texten inuti ändras när en rad läggs till); rader på id eller text.
-  const sigOf = (el) => el.tagName + '|' + (el.dataset.id || el.id || (el.classList.contains('card') ? 'card:' + el.className + ':' + txt(el.querySelector('h1, h2, h3, summary')) : txt(el)));
+  const leaf = (el) => { while (el && el.firstElementChild) el = el.firstElementChild; return el; };   // kortets första text, t.ex. "Lunch"
+  const sigOf = (el) => el.tagName + '|' + (el.dataset.id || el.id || (el.classList.contains('card') ? 'card:' + (el.classList[1] || '') + ':' + txt(el.querySelector('h1, h2, h3') || leaf(el)).slice(0, 40).replace(/[\d\s.,:%+−-]+/g, '#') : txt(el)));
   const rows = () => Array.from(main.querySelectorAll(ROWS)).slice(0, 400).filter((r) => !r.classList.contains('m3-ghost'));
   const keyed = (list) => { const n = new Map(); return list.map((el) => { const s = sigOf(el); const k = s + '#' + (n.get(s) || 0); n.set(s, (n.get(s) || 0) + 1); return k; }); };
   const nums = () => { const m = new Map(); main.querySelectorAll('*').forEach((el) => { if (el.children.length || !el.textContent) return; const t = el.textContent.trim(); if (t.length < 16 && NUM.test(t)) m.set(path(el), t); }); return m; };
@@ -26,14 +29,35 @@
   function take() {
     if (!main || reduced()) return;
     const rs = rows(), ks = keyed(rs);
-    snap = { t: performance.now(), rows: new Map(rs.map((r, i) => [ks[i], { el: r, rect: r.getBoundingClientRect(), parentPath: path(r.parentElement) }])), nums: nums(), dlgs: new Map() };
+    snap = { y: scrollY, x: scrollX, t: performance.now(), rows: new Map(rs.map((r, i) => [ks[i], { el: r, rect: r.getBoundingClientRect(), parentPath: path(r.parentElement) }])), nums: nums(), dlgs: new Map() };
     document.querySelectorAll('dialog[open]').forEach((d) => snap.dlgs.set(d, d.getBoundingClientRect()));
+    snap.sel = new Set(Array.from(main.querySelectorAll(SEL)).map(path));
+    snap.bars = new Map(); main.querySelectorAll(BARS).forEach((b) => { const r = b.getBoundingClientRect(); if (r.width || r.height) snap.bars.set(path(b), [r.width, r.height]); });
   }
   const navButtons = () => Array.from(document.querySelectorAll('.tabbar button, #nav button, .tabbar a, #nav a'));
   const activeIdx = (bs) => bs.findIndex((b) => b.classList.contains('active') || b.classList.contains('on') || b.getAttribute('aria-current') || b.getAttribute('aria-selected') === 'true');
 
   function cls(el, c, ms) { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); setTimeout(() => el.classList.remove(c), ms); }
 
+  // Ny vy: hela vyn glider (shared axis), korten tonar in ett i taget uppifrån (bara de som syns).
+  function viewIn(dir) {
+    document.querySelectorAll('.m3-rip').forEach((r) => r.remove());   // ripple från en knapp som inte finns kvar
+    main.classList.remove('m3-fwd', 'm3-back', 'm3-fade'); void main.offsetWidth; main.classList.add(dir);
+    setTimeout(() => main.classList.remove(dir), 450);
+    let i = 0;
+    main.querySelectorAll('.card, section > h2, .view > *').forEach((c) => {
+      if (i >= 8 || c.closest('[hidden]')) return; const r = c.getBoundingClientRect(); if (r.top > innerHeight || r.bottom < 0 || !r.height) return;
+      c.style.animationDelay = (i++ * 30) + 'ms'; cls(c, 'm3-stagger', 400 + i * 30);
+      setTimeout(() => { c.style.animationDelay = ''; }, 420 + i * 35);
+    });
+    growCharts();
+    // Menyradens markering växer ut från mitten (M3 active indicator).
+    requestAnimationFrame(() => {
+      const bs = navButtons(), b = bs[activeIdx(bs)]; if (!b) return;
+      const pill = b.querySelector('.pill, :scope > span:first-child');
+      if (pill) cls(pill, 'm3-pill', 450);
+    });
+  }
   function growCharts() {
     main.querySelectorAll('svg').forEach((s) => {
       const r = s.getBoundingClientRect(); if (r.width < 80 || r.height < 40) return;
@@ -52,7 +76,7 @@
     g.style.position = 'absolute'; g.style.width = o.rect.width + 'px'; g.style.height = o.rect.height + 'px';
     par.appendChild(g);
     const now = g.getBoundingClientRect();
-    g.style.translate = (o.rect.left - now.left) + 'px ' + (o.rect.top - now.top) + 'px';
+    g.style.translate = (o.rect.left + (snapXY[0] - scrollX) - now.left) + 'px ' + (o.rect.top + (snapXY[1] - scrollY) - now.top) + 'px';
     setTimeout(() => g.remove(), 260);
   }
   function byPath(p) { let el = main; if (p) for (const i of p.split('.')) { el = el && el.children[+i]; } return el; }
@@ -70,27 +94,48 @@
     if (reduced() || !p || performance.now() - p.t > 800) return;
     busy = true;
     try {
-      if (p.kind === 'tab') { main.classList.remove('m3-fwd', 'm3-back', 'm3-fade'); void main.offsetWidth; main.classList.add(p.dir); setTimeout(() => main.classList.remove(p.dir), 450); growCharts(); return; }
+      if (p.kind === 'tab') { viewIn(p.dir); return; }
       if (!s) return;
       const rs = rows(), ks = keyed(rs), seen = new Set(ks);
       const added = rs.filter((r, i) => !s.rows.has(ks[i]));
       const gone = Array.from(s.rows).filter(([k]) => !seen.has(k)).map(([, o]) => o);
-      if (added.length > 4 && added.length > rs.length / 2) { cls(main, 'm3-fade', 350); growCharts(); return; }
+      if ((added.length > 4 && added.length > rs.length / 2) || (gone.length + added.length > 2 && gone.length >= s.rows.size / 2 && added.length >= rs.length / 2)) { viewIn(p.from === 'pop' ? 'm3-back' : 'm3-fwd'); return; }   // stort byte = ny vy
       const done = new Map();
       rs.forEach((r, i) => {
         const o = s.rows.get(ks[i]); if (!o) return;
         const n = r.getBoundingClientRect();
-        let dx = o.rect.left - n.left, dy = o.rect.top - n.top;
+        const ox = o.rect.left + s.x - scrollX, oy = o.rect.top + s.y - scrollY;   // sidans koordinater: appen kan ha skrollat
+        let dx = ox - n.left, dy = oy - n.top;
         let a = r.parentElement; while (a && a !== main && !done.has(a)) a = a.parentElement;
         if (a && done.has(a)) { dx -= done.get(a)[0]; dy -= done.get(a)[1]; }
-        done.set(r, [o.rect.left - n.left, o.rect.top - n.top]);
+        done.set(r, [ox - n.left, oy - n.top]);
         if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
         if (Math.abs(dy) > innerHeight) return;
         r.animate([{ translate: dx + 'px ' + dy + 'px' }, { translate: '0 0' }], { duration: 300, easing: 'cubic-bezier(.2,0,0,1)' });
       });
       if (added.length <= 4) added.forEach((r) => cls(r, 'm3-enter', 400));
+      // Kort som växer: visa den nya delen med en klippning som öppnas (inga omflöden), nytt innehåll tonar in.
+      rs.forEach((r, i) => {
+        const o = s.rows.get(ks[i]); if (!o || !r.classList.contains('card')) return;
+        const h = r.getBoundingClientRect().height, d = h - o.rect.height; if (d < 8) return;
+        const rad = getComputedStyle(r).borderRadius;
+        r.animate([{ clipPath: `inset(0 0 ${d}px 0 round ${rad})` }, { clipPath: `inset(0 0 0 0 round ${rad})` }], { duration: 320, easing: 'cubic-bezier(.2,0,0,1)' });
+        Array.from(r.querySelectorAll('*')).filter((c) => c.offsetParent && c.getBoundingClientRect().top - r.getBoundingClientRect().top >= o.rect.height - 4 && !c.parentElement.closest('.m3-soft')).slice(0, 12).forEach((c) => cls(c, 'm3-soft', 360));
+      });
+      // Staplar och mätare som ändrats glider från det gamla värdet (skalning från vänster/nederkant).
+      main.querySelectorAll(BARS).forEach((b) => {
+        const o = s.bars && s.bars.get(path(b)); if (!o) return; const r = b.getBoundingClientRect();
+        const sx = r.width > 1 && Math.abs(r.width - o[0]) > 1 && Math.abs(r.height - o[1]) < 1 ? o[0] / r.width : 1;
+        const sy = r.height > 1 && Math.abs(r.height - o[1]) > 1 && Math.abs(r.width - o[0]) < 1 ? o[1] / r.height : 1;
+        if (sx === 1 && sy === 1) return;
+        b.style.transformBox = 'fill-box'; b.style.transformOrigin = sy !== 1 ? '50% 100%' : '0 50%';
+        b.animate([{ scale: sx + ' ' + sy }, { scale: '1 1' }], { duration: 500, easing: 'cubic-bezier(.2,0,0,1)' });
+      });
+      // Nyss valt (chip, knapp i grupp, flik i vyn): liten studs.
+      if (s.sel) main.querySelectorAll(SEL).forEach((el) => { if (!s.sel.has(path(el))) cls(el, 'm3-sel', 380); });
       if (!exact()) {
-        if (gone.length <= 4) gone.forEach(rowGhost);
+        snapXY = [s.x, s.y];
+        if (gone.length <= 4) gone.filter((o) => !o.el.classList.contains('card') && o.rect.height < 140).forEach(rowGhost);
         const now = nums();
         now.forEach((t, k) => { const old = s.nums.get(k); if (old == null || old === t) return; const a = toInt(old), b = toInt(t); if (a === b || Math.abs(b - a) < 2) return; const el = byPath(k); if (el) countUp(el, a, b, t); });
       }
@@ -109,7 +154,7 @@
     const d = Math.hypot(Math.max(e.clientX - r.left, r.right - e.clientX), Math.max(e.clientY - r.top, r.bottom - e.clientY)) * 2;
     const i = document.createElement('i'); Object.assign(i.style, { width: d + 'px', height: d + 'px', left: (e.clientX - r.left - d / 2) + 'px', top: (e.clientY - r.top - d / 2) + 'px' });
     box.appendChild(i); host.appendChild(box);
-    const end = () => { removeEventListener('pointerup', end, true); removeEventListener('pointercancel', end, true); setTimeout(() => { box.classList.add('out'); setTimeout(() => box.remove(), 260); }, 120); };
+    const end = () => { if (!t.isConnected) { box.remove(); return; } removeEventListener('pointerup', end, true); removeEventListener('pointercancel', end, true); setTimeout(() => { box.classList.add('out'); setTimeout(() => box.remove(), 260); }, 120); };
     addEventListener('pointerup', end, true); addEventListener('pointercancel', end, true);
     setTimeout(() => box.isConnected && end(), 1500);
   }
@@ -138,6 +183,13 @@
     addEventListener('click', (e) => {
       const bs = navButtons(), b = e.target.closest && e.target.closest('.tabbar button, #nav button, .tabbar a, #nav a');
       if (b && bs.includes(b)) { const a = activeIdx(bs), n = bs.indexOf(b); if (a !== n) { pending = { t: performance.now(), kind: 'tab', dir: a < 0 ? 'm3-fade' : (n > a ? 'm3-fwd' : 'm3-back') }; return; } }
+      // Pilknappar (föregående/nästa dag, vecka, månad): sidledsglidning åt rätt håll i stället för rad-animeringar.
+      const pg = e.target.closest && e.target.closest('button, a');
+      if (pg && main.contains(pg)) {
+        const lab = (pg.getAttribute('aria-label') || pg.title || '') + ' ' + pg.textContent.trim();
+        const back = /föreg|förra|tidigare|prev|previous|earlier|^\s*[◀‹←❮<]\s*$/i.test(lab), fwd = /nästa|senare|next|later|^\s*[▶›→❯>]\s*$/i.test(lab);
+        if (back !== fwd && lab.length < 40) { pending = { t: performance.now(), kind: 'tab', dir: fwd ? 'm3-fwd' : 'm3-back' }; return; }
+      }
       take(); pending = { t: performance.now(), kind: 'flip' };
     }, true);
     addEventListener('change', (e) => {
@@ -145,16 +197,17 @@
       const t = e.target; if (t.type === 'checkbox' && t.checked && !reduced()) { const p = path(t); requestAnimationFrame(() => { const el = (p && byPath(p)) || t; if (el && el.type === 'checkbox') cls(el, 'm3-tick', 350); }); }
     }, true);
     addEventListener('keydown', (e) => { if (e.key === 'Escape') take(); if (e.key === 'Enter') { take(); pending = { t: performance.now(), kind: 'flip' }; } }, true);
-    addEventListener('popstate', () => { take(); pending = { t: performance.now(), kind: 'flip' }; }, true);
-    document.addEventListener('close', (e) => { const d = e.target; if (d.tagName === 'DIALOG' && !d.classList.contains('m3-ghost')) dlgGhost(d, snap && snap.dlgs.get(d) || d.__m3rect); }, true);
+    addEventListener('popstate', () => { take(); pending = { t: performance.now(), kind: 'flip', from: 'pop' }; }, true);
+    document.addEventListener('close', (e) => { const d = e.target; if (d.classList) d.classList.remove('m3-grow'); if (d.tagName === 'DIALOG' && !d.classList.contains('m3-ghost')) dlgGhost(d, snap && snap.dlgs.get(d) || d.__m3rect); }, true);
     // Dialog öppnas: väx från platsen man tryckte på. Snackbar: kom ihåg platsen för att kunna glida bort.
     new MutationObserver((list) => {
       for (const m of list) {
         const el = m.target;
         if (el.tagName === 'DIALOG' && el.open && !el.classList.contains('m3-ghost') && !reduced()) {
           setTimeout(() => { if (el.open) el.__m3rect = el.getBoundingClientRect(); }, 460);
-          requestAnimationFrame(() => { const r = el.getBoundingClientRect();
-            if (lastPt && r.width) { el.style.transformOrigin = Math.max(0, Math.min(r.width, lastPt[0] - r.left)) + 'px ' + Math.max(0, Math.min(r.height, lastPt[1] - r.top)) + 'px'; cls(el, 'm3-grow', 450); } });
+          // Direkt (före första bilden), annars syns appens egen animering först och dialogen hoppar.
+          { const r = el.getBoundingClientRect();
+            if (lastPt && r.width) { el.style.transformOrigin = Math.max(0, Math.min(r.width, lastPt[0] - r.left)) + 'px ' + Math.max(0, Math.min(r.height, lastPt[1] - r.top)) + 'px'; el.classList.add('m3-grow'); } }   // kvar tills rutan stängs: tas klassen bort byts animeringen och appens egen startar om
         }
         if (el.id === 'snackbar' && m.attributeName === 'hidden') { if (!el.hidden) requestAnimationFrame(() => { el.__m3rect = el.getBoundingClientRect(); }); else snackGhost(el); }
       }
