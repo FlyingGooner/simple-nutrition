@@ -307,10 +307,12 @@ function selBar() {
       el('button', { class: 'sel-btn danger', 'data-act': 'seldel', disabled: !n, text: 'Radera' })),
     S.selCopy ? el('div', { class: 'sel-copy' },
       el('label', { class: 'field' }, el('span', { text: 'Kopiera till dag' }),
-        el('input', { type: 'date', id: 'sel-date', value: today(), max: today(), 'aria-label': 'Dag' })),
+        // 2026-12-10: Idag, Igår och dagarna bakåt med namn i stället för ett datumfält
+        el('select', { id: 'sel-date', 'aria-label': 'Dag' }, Array.from({ length: 31 }, (_, i) => { const k = addDays(today(), -i);
+          return el('option', { value: k, ...(i > 1 ? { 'data-no-tr': '' } : {}), text: i === 0 ? 'Idag' : i === 1 ? 'Igår' : dateTitle(k) }); }))),
       // 2026-12-10: även till en annan måltid, t.ex. samma dag till lunch
       el('label', { class: 'field' }, el('span', { text: 'Till måltid' }),
-        el('select', { id: 'sel-meal', 'aria-label': 'Måltid' }, el('option', { value: '', text: 'Samma som förut' }), S.state.meals.map((m) => el('option', { value: m.id, text: m.name })))),
+        el('select', { id: 'sel-meal', 'aria-label': 'Måltid' }, el('option', { value: '', text: 'Samma' }), S.state.meals.map((m) => el('option', { value: m.id, text: m.name })))),
       el('button', { class: 'weigh-save', 'data-act': 'selcopyok', disabled: !n, text: 'Kopiera' })) : null);
 }
 export { mealName };
