@@ -239,7 +239,7 @@ I18N.add({
   'Väg dig gärna på morgonen. Trenden räknas på 7-dagars medel.': 'Ideally weigh yourself in the morning. The trend uses a 7-day average.',
   'Byt dag': 'Change day', 'Föregående dag': 'Previous day', 'Nästa dag': 'Next day',
   'Borttagen måltid': 'Removed meal', 'Dagens följsamhet:': "Today's adherence:", 'Inget loggat ännu.': 'Nothing logged yet.',
-  'Kopiera maten från igår': "Copy yesterday's food", 'Kopiera till dag': 'Copy to day', 'Kopiera': 'Copy',
+  'Kopiera maten från igår': "Copy yesterday's food", 'Kopiera till dag': 'Copy to day', 'Till måltid': 'To meal', 'Samma som förut': 'Same as before', 'Kopiera': 'Copy',
   'Ingen vägning ännu. Fyll i vikt under Idag – trenden räknas på 7-dagars medel.': 'No weigh-in yet. Enter your weight under Today – the trend uses a 7-day average.',
   'pågår': 'in progress', 'vägning': 'weigh-in', 'vägningar': 'weigh-ins',
   'Sämre veckor': 'Worse weeks', 'Färre pass': 'Fewer workouts', 'Under kalorimålet': 'Under the calorie goal', 'Över kalorimålet': 'Over the calorie goal',

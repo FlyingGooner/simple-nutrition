@@ -977,4 +977,3 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; u
 .pick-bar-btns .pick-plain { border: 1px solid var(--outline-variant); background: transparent; color: var(--primary); }
 .pick-bar-btns .pick-oc { background: var(--secondary-container); color: var(--on-secondary-container); }
 .lg-extra { display: inline-block; width: 14px; font-size: .75rem; text-align: center; }
-.ghost-space { visibility: hidden; }

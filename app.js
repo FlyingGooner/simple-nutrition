@@ -298,10 +298,12 @@ app.addEventListener('click', (ev) => {
       const to = document.getElementById('sel-date')?.value;
       if (!/^\d{4}-\d{2}-\d{2}$/.test(to || '') || to > today()) { snackbar('Välj en dag, senast idag', null, null, 3000); return; }
       const src = dayPosts().filter((p) => S.sel.includes(p.id)), dst = S.state.log[to] || [];
+      const toMeal = document.getElementById('sel-meal')?.value || '';
+      if (toMeal && !S.state.meals.some((m) => m.id === toMeal)) return;
       if (dst.length + src.length > 100) { snackbar('Max 100 poster per dag', null, null, 3000); return; }
       S.sel = null; S.selCopy = false;
-      withUndo(`${src.length === 1 ? src[0].name : src.length + ' poster'} kopierad${src.length === 1 ? '' : 'e'} till ${to === today() ? 'idag' : to === addDays(today(), -1) ? 'igår' : dateTitle(to).toLowerCase()}`, () => {
-        S.state.log[to] = [...dst, ...src.map((p) => ({ ...p, id: uid() + Math.random().toString(36).slice(2, 5), n: [...p.n], ...(p.u ? { u: [...p.u] } : {}) }))];
+      withUndo(`${src.length === 1 ? src[0].name : src.length + ' poster'} kopierad${src.length === 1 ? '' : 'e'} till ${to === today() ? 'idag' : to === addDays(today(), -1) ? 'igår' : dateTitle(to).toLowerCase()}${toMeal ? ', ' + mealName(toMeal).toLowerCase() : ''}`, () => {
+        S.state.log[to] = [...dst, ...src.map((p) => ({ ...p, ...(toMeal ? { m: toMeal } : {}), id: uid() + Math.random().toString(36).slice(2, 5), n: [...p.n], ...(p.u ? { u: [...p.u] } : {}) }))];
       });
       buzz();
       return;
