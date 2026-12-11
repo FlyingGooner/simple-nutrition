@@ -977,3 +977,6 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; u
 .pick-bar-btns .pick-plain { border: 1px solid var(--outline-variant); background: transparent; color: var(--primary); }
 .pick-bar-btns .pick-oc { background: var(--secondary-container); color: var(--on-secondary-container); }
 .lg-extra { display: inline-block; width: 14px; font-size: .75rem; text-align: center; }
+/* 2026-12-11: ikon över etikett i Enligt plan / Fusk / Hoppade över – texten klipps aldrig på smala skärmar. */
+.hab-b { flex-direction: column; gap: 2px; min-height: 56px; padding: 6px 4px; line-height: 1.1; }
+.hab-b small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; letter-spacing: .01em; }
