@@ -209,7 +209,8 @@ function logged(name) {
   snackbar(`${name} lades till`, null, null, 2500);
 }
 function openAdd(target, meal) {
-  const tab = target === 'dish' ? 'foods' : S.lastTab || (Object.keys(S.state.log).length ? 'recent' : 'foods');
+  // 2026-12-11: öppnas alltid på Senaste (inte senast valda flik). Bakåt inne i vyn öppnar den inte på nytt, så där är fliken kvar.
+  const tab = target === 'dish' ? 'foods' : Object.keys(S.state.log).length ? 'recent' : 'foods';
   S.add = { target, meal, tab, q: '', all: false, pick: null, dpick: null, est: null, alias: false, scroll: 0, qg: defaultQuickG(mealName(meal), S.quickG) };
   render(); scrollTo(0, 0);
   document.getElementById('add-q')?.focus();

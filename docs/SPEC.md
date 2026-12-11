@@ -57,7 +57,7 @@ Samma struktur som follow-diet-tracker (beslut 2026-11-09): bottenmeny med fem f
   - Senaste: de 20 senast loggade (vara + mängd), ett tryck loggar samma igen.
   - Varor: sök i kärnvaror och egna produkter + sökord; "Visa fler" söker i övriga. Välj vara → välj variant (chips) → mängd i g eller mått (st/dl/msk, visas "≈"). kcal räknas live.
   - Rätter: välj rätt → andel (¼, ⅓, ½, 1 portion, eller gram av färdig vikt om den finns).
-  - "Spara" loggar och stänger; bladet kommer ihåg senaste flik.
+  - "Spara" loggar och stänger. Vyn öppnas alltid på Senaste (Varor om inget är loggat; beslut 2026-12-11); Bakåt inne i vyn behåller fliken.
 - Tryck på en post: ändra mängd, flytta till annan måltid, ta bort (snackbar med Ångra).
 - **Spara måltid som rätt** (+🍲 i måltidens rubrik, när den har varor i gram): varorna blir ingredienser i en ny rätt "per portion" (namn = måltidens), som öppnas i rätteditorn under Inställningar för namn och sparande. Rätt-poster tas inte med (rätter i rätter stöds inte).
 - **Vikt** är ett hopfällt kort längst ner ("Vikt idag (valfritt)"), Spara fäller ihop det. Morgonvikt, en decimal.
