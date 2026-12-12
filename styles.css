@@ -1008,3 +1008,6 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; u
     --bg: var(--surface); --card: var(--surface-container); --line: var(--outline-variant); --muted: var(--on-surface-variant);
   } }
 /* M3-tokens:end */
+
+/* Toppen tät (2026-12-12, minimalistiskt): namn och version små, på en rad (storleken i polish.css). */
+.topbar { padding-top: 6px; padding-bottom: 2px; }
