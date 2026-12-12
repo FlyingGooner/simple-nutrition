@@ -636,13 +636,6 @@ main .day-head + * { margin-top: 10px; }
   -webkit-backdrop-filter: blur(10px) saturate(180%); backdrop-filter: blur(10px) saturate(180%);
   border: 1px solid rgba(255,255,255,.45);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 -1px 0 rgba(255,255,255,.12), 0 8px 24px rgba(0,0,0,.18); }
-.tabbar::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-  background: linear-gradient(180deg, rgba(255,255,255,.18), rgba(255,255,255,0) 50%); }
-@media (prefers-color-scheme: dark) {
-  .tabbar { background: color-mix(in srgb, var(--surface-container) 30%, transparent); border-color: rgba(255,255,255,.14);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 8px 24px rgba(0,0,0,.5); }
-  .tabbar::before { background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,0) 55%); }
-}
 [data-theme="chalk"] .tabbar::before { display: none; }
 
 /* Mat-raden i måltidskortet (2026-11-17): egen mjuk rad i stället för linje + pil till vänster */
@@ -980,3 +973,30 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; u
 /* 2026-12-11: ikon över etikett i Enligt plan / Fusk / Hoppade över – texten klipps aldrig på smala skärmar. */
 .hab-b { flex-direction: column; gap: 2px; min-height: 56px; padding: 6px 4px; line-height: 1.1; }
 .hab-b small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; letter-spacing: .01em; }
+/* M3-tokens:start – Material 3-färgschema (SchemeTonalSpot) genererat med Googles Material Color Utilities ur fröet #2f7d5b (2026-12-12).
+   Alla färgroller enligt m3.material.io; skapas om med verktyget, ändra inte för hand. Ligger sist så att det gäller före äldre värden ovan. */
+  :root:not([data-theme="chalk"]) {
+    --primary: #236a4c; --on-primary: #ffffff; --primary-container: #aaf2cb; --on-primary-container: #005236;
+    --secondary: #4d6356; --on-secondary: #ffffff; --secondary-container: #d0e8d8; --on-secondary-container: #364b3f;
+    --tertiary: #3d6473; --on-tertiary: #ffffff; --tertiary-container: #c0e9fa; --on-tertiary-container: #234c5a;
+    --error: #ba1a1a; --on-error: #ffffff; --error-container: #ffdad6; --on-error-container: #93000a;
+    --surface: #f5fbf5; --surface-dim: #d6dbd5; --surface-bright: #f5fbf5; --surface-container-lowest: #ffffff;
+    --surface-container-low: #f0f5ef; --surface-container: #eaefe9; --surface-container-high: #e4eae3; --surface-container-highest: #dee4de;
+    --on-surface: #171d19; --on-surface-variant: #404943; --outline: #707973; --outline-variant: #c0c9c1;
+    --inverse-surface: #2c322e; --inverse-on-surface: #edf2ec; --inverse-primary: #8fd5b0; --scrim: #000000;
+    --shadow: #000000;
+    --bg: var(--surface); --card: var(--surface-container); --line: var(--outline-variant); --muted: var(--on-surface-variant);
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="chalk"]) {
+    --primary: #8fd5b0; --on-primary: #003824; --primary-container: #005236; --on-primary-container: #aaf2cb;
+    --secondary: #b4ccbc; --on-secondary: #20352a; --secondary-container: #364b3f; --on-secondary-container: #d0e8d8;
+    --tertiary: #a5cdde; --on-tertiary: #063543; --tertiary-container: #234c5a; --on-tertiary-container: #c0e9fa;
+    --error: #ffb4ab; --on-error: #690005; --error-container: #93000a; --on-error-container: #ffdad6;
+    --surface: #0f1511; --surface-dim: #0f1511; --surface-bright: #353b36; --surface-container-lowest: #0a0f0c;
+    --surface-container-low: #171d19; --surface-container: #1b211d; --surface-container-high: #262b27; --surface-container-highest: #303632;
+    --on-surface: #dee4de; --on-surface-variant: #c0c9c1; --outline: #8a938c; --outline-variant: #404943;
+    --inverse-surface: #dee4de; --inverse-on-surface: #2c322e; --inverse-primary: #236a4c; --scrim: #000000;
+    --shadow: #000000;
+    --bg: var(--surface); --card: var(--surface-container); --line: var(--outline-variant); --muted: var(--on-surface-variant);
+  } }
+/* M3-tokens:end */
