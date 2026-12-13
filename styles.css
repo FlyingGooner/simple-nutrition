@@ -384,7 +384,7 @@ main .set-group-wrap > .card + .card, main .set-group-wrap > .set-sec + .set-sec
 .save-row { display: flex; justify-content: flex-end; margin-top: 8px; }
 .goal-row .weigh-save { flex: none; }
 .back-today { border: 0; font-weight: 500; }
-.back-today:hover { background: var(--surface-container-high); }
+@media (hover: hover) { .back-today:hover { background: var(--surface-container-high); } }
 .wk-table td:first-child { width: 3.5em; }
 /* Inget i vyerna får bli bredare än skärmen (sidledsrullning på mobil, 2026-11-10). */
 main, main .card, main section, .edit-list li > * { min-width: 0; }
@@ -878,7 +878,7 @@ details[open] > :not(summary) { animation: m3e-in .35s var(--spring); }
 .btn, .btn-text, .btn-filled, .btn-danger, .primary, .weigh-save { border-radius: 999px; font-weight: 500; letter-spacing: 0.00714em; box-shadow: none; }
 .btn.text, .btn-text, button.link { border: 0; background: transparent; color: var(--primary); padding-inline: 12px; }
 .btn.text.danger, button.link.danger { color: var(--error, #ba1a1a); }
-.btn.text:hover, .btn-text:hover, button.link:hover { background: color-mix(in srgb, var(--primary) 8%, transparent); }
+@media (hover: hover) { .btn.text:hover, .btn-text:hover, button.link:hover { background: color-mix(in srgb, var(--primary) 8%, transparent); } }
 .btn.text:active, .btn-text:active, button.link:active { background: color-mix(in srgb, var(--primary) 12%, transparent); }
 
 /* Dialoger (Basic dialog): surface-container-high, 28 px hörn, 24 px luft, Headline small,
