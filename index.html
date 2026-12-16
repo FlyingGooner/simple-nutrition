@@ -15,6 +15,21 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="motion.css">
   <link rel="stylesheet" href="polish.css">
+  <!-- 2026-12-16: modulerna förladdas så att de hämtas samtidigt (CSP i meta stänger av webbläsarens egen förladdning). Ny modul → lägg till här; build-single varnar. -->
+  <link rel="modulepreload" href="app.js">
+  <link rel="modulepreload" href="store.js">
+  <link rel="modulepreload" href="habit-store.js">
+  <link rel="modulepreload" href="ui.js">
+  <link rel="modulepreload" href="nav.js">
+  <link rel="modulepreload" href="views/today.js">
+  <link rel="modulepreload" href="views/trend.js">
+  <link rel="modulepreload" href="views/add.js">
+  <link rel="modulepreload" href="views/dishes.js">
+  <link rel="modulepreload" href="views/habits.js">
+  <link rel="modulepreload" href="views/week.js">
+  <link rel="modulepreload" href="views/history.js">
+  <link rel="modulepreload" href="views/settings.js">
+  <link rel="modulepreload" href="views/data.js">
 </head>
 <body>
   <div id="status" role="status" aria-live="polite"></div>
