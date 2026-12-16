@@ -74,7 +74,7 @@ export function svg(tag, attrs = {}, ...children) {
 }
 export const stepper = (label, prev, mid, next, nextDisabled, title, titleKids, cls) => el('nav', { class: 'stepper' + (cls ? ' ' + cls : ''), 'aria-label': label },
   el('button', { class: 'icon', 'data-act': prev[0], 'aria-label': prev[1], text: '◀' }),
-  el('button', { class: 'step-title', 'data-act': mid }, title, titleKids),
+  el('button', { class: 'step-title', 'data-act': mid, 'data-m3-dir': nextDisabled ? null : 'fwd' }, title, titleKids),   // tillbaka till nu: framåt i tiden (motion.js)
   el('button', { class: 'icon', 'data-act': next[0], 'aria-label': next[1], disabled: nextDisabled, text: '▶' }));
 export const stat = (value, ...label) => el('div', { class: 'stat' }, el('span', { class: 'stat-n', text: value }), el('span', {}, label));
 

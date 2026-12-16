@@ -276,7 +276,7 @@ export function viewToday() {
     el('div', { class: 'h-tiles' }, st ? headTile(el('strong', { text: `🔥 ${st}` }), st === 1 ? 'dag i rad' : 'dagar i rad', 'Lyckade dagar i rad') : null,
       startPill(), weekPill()),
     el('div', { class: 'streak' },   // 2026-11-24; start till vänster (2026-12-03): även när man bläddrat, räknat från den visade dagen
-      isToday ? null : el('button', { class: 'link back-today', 'data-act': 'today', text: '↩ Till idag' })),
+      isToday ? null : el('button', { class: 'link back-today', 'data-act': 'today', 'data-m3-dir': S.current < today() ? 'fwd' : 'back', text: '↩ Till idag' })),
     isToday ? headGoal(posts) : (headShown = false, null)),
     ...arrange('today', {
     plan: () => S.state.settings.planText ? el('p', { class: 'plan', text: S.state.settings.planText }) : null,
