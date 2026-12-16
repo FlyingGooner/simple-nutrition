@@ -9,7 +9,7 @@ import { resultsList, pickGrams, pickSum, unitsOf, isBulk, bulkDefault, EST_GROU
 import { viewWeek } from './views/week.js';
 import { viewTrend } from './views/trend.js';
 import { viewHistory } from './views/history.js';
-import { viewSettings } from './views/settings.js';
+import { viewSettings, wstartOptions } from './views/settings.js';
 import { PLAN_MAX } from './habit-store.js';
 import { newDraft, draftFrom, dishQ, dishUnit, dishShopText } from './views/dishes.js';
 import { initData, saveBackup, maybeAskBackup, readBackup, openImport, rememberPassword, copyPassword, ownPassword, exportCsv } from './views/data.js';
@@ -796,6 +796,8 @@ app.addEventListener('keydown', (ev) => {
 app.addEventListener('toggle', (ev) => {
   const d = ev.target;
   if (d instanceof HTMLDetailsElement && d.dataset.sec) { if (d.open) setOpen.add(d.dataset.sec); else setOpen.delete(d.dataset.sec); }
+  const lazy = d instanceof HTMLDetailsElement && d.open && d.dataset.sec === 'wstart' && d.querySelector('select[data-lazy]');   // Startvägning: alla vägningar först när den öppnas
+  if (lazy) { lazy.removeAttribute('data-lazy'); lazy.replaceChildren(...wstartOptions()); }
 }, true);
 
 app.addEventListener('change', (ev) => {

@@ -68,15 +68,17 @@ function wgoalSection() {
 }
 
 // Startvägning (2026-12-03): en vägning som Dag, Vecka och Månad räknar ändringen från.
+export function wstartOptions(ks = Object.keys(S.state.weights).sort().reverse()) {
+  const s = S.state.wstart, lbl = (k) => `${shortDate(k)} ${k.slice(0, 4)} · ${fmtNum(Math.round(wOut(S.state.weights[k]) * 10) / 10)} ${wUnit()}`;
+  return [el('option', { value: '', selected: !s, text: 'Ingen' }), ...ks.map((k) => el('option', { value: k, selected: k === s, text: lbl(k), 'data-no-tr': '' }))];
+}
 function wstartSection() {
   // Lista över vägningarna i tidsordning (2026-12-03) i stället för datumväljare.
   const s = S.state.wstart, ks = Object.keys(S.state.weights).sort().reverse();   // nyast först (2026-12-04)
-  const lbl = (k) => `${shortDate(k)} ${k.slice(0, 4)} · ${fmtNum(Math.round(wOut(S.state.weights[k]) * 10) / 10)} ${wUnit()}`;
   return [
     ks.length ? el('label', { class: 'goal-row' }, el('span', { text: 'Vägning' }),
-      el('select', { 'data-act': 'wstart', 'aria-label': 'Startvägning' },
-        el('option', { value: '', selected: !s, text: 'Ingen' }),
-        ks.map((k) => el('option', { value: k, selected: k === s, text: lbl(k), 'data-no-tr': '' }))))
+      // 2026-12-16 (snabbare): med en lång vägningshistorik byggs alla alternativ först när sektionen öppnas (wstartOptions från app.js).
+      el('select', { 'data-act': 'wstart', 'aria-label': 'Startvägning', 'data-lazy': setOpen.has('wstart') ? null : '' }, wstartOptions(setOpen.has('wstart') ? ks : ks.filter((k) => k === s))))
       : el('p', { class: 'muted small', text: 'Inga vägningar än. Väg dig under Dag först.' }),
     el('p', { class: 'muted small', text: 'Välj vägningen du började med. Dag, Vecka, Månad och Historik räknar sedan från den (🏁).' }),
   ];
