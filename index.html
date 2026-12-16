@@ -30,6 +30,20 @@
   <link rel="modulepreload" href="views/history.js">
   <link rel="modulepreload" href="views/settings.js">
   <link rel="modulepreload" href="views/data.js">
+  <!-- 2026-12-16: skripten i <head> med defer och blocking="render": sidan målas först när appen har ritat sin vy (ingen tom ram under laddningen). -->
+  <script defer blocking="render" src="theme.js"></script>
+  <script defer blocking="render" src="boot-guard.js" data-prefix="sn"></script>
+  <script defer blocking="render" src="i18n.js"></script>
+  <script defer blocking="render" src="install.js" data-prefix="sn"></script>
+  <script defer blocking="render" src="i18n-en.js"></script>
+  <script defer blocking="render" src="version.js"></script>
+  <script defer blocking="render" src="motion.js"></script>
+  <script defer blocking="render" src="polish.js"></script>
+  <script defer blocking="render" src="apps.js"></script>
+  <script defer blocking="render" src="backup.js"></script>
+  <script defer blocking="render" src="csv.js"></script>
+  <script defer blocking="render" src="data/foods.js"></script>
+  <script type="module" blocking="render" src="app.js"></script>
 </head>
 <body>
   <div id="status" role="status" aria-live="polite"></div>
@@ -377,18 +391,5 @@
     </form>
   </dialog>
   <div id="snackbar" role="status" aria-live="polite" hidden><span id="snack-text"></span><button type="button" id="snack-action"></button></div>
-  <script defer src="theme.js"></script>
-  <script defer src="boot-guard.js" data-prefix="sn"></script>
-  <script defer src="i18n.js"></script>
-  <script defer src="install.js" data-prefix="sn"></script>
-  <script defer src="i18n-en.js"></script>
-  <script defer src="version.js"></script>
-  <script defer src="motion.js"></script>
-  <script defer src="polish.js"></script>
-  <script defer src="apps.js"></script>
-  <script defer src="backup.js"></script>
-  <script defer src="csv.js"></script>
-  <script defer src="data/foods.js"></script>
-  <script type="module" src="app.js"></script>
 </body>
 </html>
