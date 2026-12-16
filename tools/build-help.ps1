@@ -29,7 +29,7 @@ foreach ($l in @(@{ file = 'MANUAL.md'; id = 'help-tpl'; title = 'Hjälp' }, @{ 
       $open = $true; continue
     }
     if (-not $open -or -not $line.Trim()) { continue }
-    if ($line -match '^\s*!\[([^\]]*)\]\((manual/[a-z0-9-]+\.png)\)\s*$') {
+    if ($line -match '^\s*!\[([^\]]*)\]\((manual/[a-z0-9-]+\.(?:png|webp))\)\s*$') {
       $out.Add("        <img class=`"shot`" src=`"docs/$($Matches[2])`" alt=`"$(& $enc $Matches[1])`" width=`"390`" loading=`"lazy`">"); continue
     }
     $out.Add("        <p>$(& $enc ($line -replace '^\s*-\s+', ''))</p>")

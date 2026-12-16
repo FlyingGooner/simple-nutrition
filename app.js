@@ -915,12 +915,16 @@ function rollDay() {
   S.lastToday = now;
   return true;
 }
+// D66 (2026-12-16): rita om när appen visas igen bara om dagen eller appens sparade data ändrats medan den var dold.
+const shownSig = () => { let s = today(); try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('sn.')) s += '|' + k + '=' + localStorage.getItem(k); } } catch { return Math.random(); } return s; };
+let hiddenSig = null;
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState !== 'visible') { typingField()?.blur(); return; }
+  if (document.visibilityState !== 'visible') { typingField()?.blur(); hiddenSig = shownSig(); return; }
   if (filePick) { filePick = false; return; }
+  const same = hiddenSig !== null && hiddenSig === shownSig(); hiddenSig = null;
   if (!typingField()) {
     const rolled = rollDay();
-    if (!S.add && !S.dish) { S.state = load(); render(); } else if (rolled) render();
+    if (!S.add && !S.dish) { if (!same || rolled) { S.state = load(); render(); } } else if (rolled) render();
   }
   setTimeout(maybeAskBackup, 300);
 });

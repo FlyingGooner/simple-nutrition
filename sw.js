@@ -3,7 +3,7 @@
 importScripts('version.js');
 const CACHE_VERSION = 'sn-' + self.APP_VERSION;
 const ASSETS = ['./', 'apps.js', 'index.html', 'styles.css', 'motion.css', 'glass.css', 'motion.js', 'glass.js', 'app.js', 'store.js', 'ui.js', 'views/today.js', 'views/add.js', 'views/week.js', 'views/settings.js', 'views/dishes.js', 'views/trend.js', 'views/history.js', 'views/habits.js', 'views/data.js', 'theme.js', 'boot-guard.js', 'i18n.js', 'install.js', 'i18n-en.js', 'nav.js', 'habit-store.js', 'version.js', 'backup.js', 'csv.js', 'data/foods.js', 'manifest.webmanifest',
-  'icons/icon.svg', 'docs/manual/install-android.png', 'docs/manual/install-ios.png', 'docs/manual/install-android-en.png', 'docs/manual/install-ios-en.png', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
+  'icons/icon.svg', 'docs/manual/install-android.webp', 'docs/manual/install-ios.webp', 'docs/manual/install-android-en.webp', 'docs/manual/install-ios-en.webp', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
   // 2026-12-12: varje fil hämtas med versionen i adressen (?v=…). GitHub Pages cachar filer i upp till ~10 min, så utan den kunde

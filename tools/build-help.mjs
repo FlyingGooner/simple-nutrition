@@ -20,7 +20,7 @@ for (const l of [{ file: 'MANUAL.md', id: 'help-tpl', title: 'Hjälp' }, { file:
     const h = line.match(/^## (.+)$/);
     if (h) { if (open) out.push('      </details>'); out.push(`      <details><summary>${enc(h[1])}</summary>`); open = true; continue; }
     if (!open || !line.trim()) continue;
-    const img = line.match(/^\s*!\[([^\]]*)\]\((manual\/[a-z0-9-]+\.png)\)\s*$/);
+    const img = line.match(/^\s*!\[([^\]]*)\]\((manual\/[a-z0-9-]+\.(?:png|webp))\)\s*$/);
     if (img) { out.push(`        <img class="shot" src="docs/${img[2]}" alt="${enc(img[1])}" width="390" loading="lazy">`); continue; }
     out.push(`        <p>${enc(line.replace(/^\s*-\s+/, ''))}</p>`);
   }
