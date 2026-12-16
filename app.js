@@ -934,7 +934,9 @@ setTimeout(maybeAskBackup, 800);
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   const hadController = !!navigator.serviceWorker.controller;
-  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => { /* app still works */ });
+  // 2026-12-16: CSP kräver Trusted Types (require-trusted-types-for) – register('sw.js') med vanlig text stoppades tyst i Chrome,
+  // så service workern registrerades aldrig (ingen offline-cache, alla filer hämtades vid varje start). Samma policy som Task buddy.
+  navigator.serviceWorker.register(window.trustedTypes ? trustedTypes.createPolicy('sw', { createScriptURL: (u) => (u === 'sw.js' ? u : '') }).createScriptURL('sw.js') : 'sw.js', { updateViaCache: 'none' }).catch(() => { /* app still works */ });
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (hadController) snackbar('Ny version finns', 'Ladda om', () => location.reload(), 0);
   });
