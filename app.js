@@ -432,6 +432,7 @@ app.addEventListener('click', (ev) => {
     }
     // Lägg till
     case 'addopen': S.open = null; openAdd('meal', id); return;
+    case 'mealjump': { const c = Array.from(document.querySelectorAll('[data-meal]')).find((n) => n.dataset.meal === id); if (c) { if (c.tagName === 'DETAILS') c.open = true; c.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); } return; }   // Design v6: cirkelraden på Dag
     case 'addclose': S.add = null; break;
     case 'addtab': S.add.tab = S.lastTab = val; S.add.q = ''; S.add.pick = S.add.dpick = S.add.est = null; render(); document.getElementById('add-q')?.focus(); return;
     case 'showall': S.add.all = true; redrawResults(); return;
@@ -826,6 +827,7 @@ app.addEventListener('change', (ev) => {
     }
     case 'lang': self.I18N.setLang(t.value); return;
     case 'theme': self.THEME.set(t.value); render(); return;
+    case 'glass': self.Glass?.set(t.checked); return;   // Design v6
     case 'units': setUnits(t.value); S.add = null; render(); return;
     case 'track': setTrack(t.value); render(); return;
     case 'bkremind': if (['week', 'month', 'off'].includes(t.value)) { S.state.backup.remind = t.value; S.state.backup.asked = null; persist(); } return;

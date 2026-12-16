@@ -192,11 +192,11 @@ function mealCard(m, posts) {
     : null;   // 2026-11-22: tom krävd måltid – den orange ramen räcker, ingen ○ Fyll i
   // Tom måltid visas utfälld så vanan (✅ 🍰 ⏭️) kan fyllas i direkt (2026-11-22, ångrar 634bc4a).
   if (!e || !OUTCOMES[e.outcome] || (e.outcome === 'cheat' && !e.reason)) {
-    return el('section', { class: 'card meal' + (need && !m.opt ? ' meal-need' : ''), 'aria-label': m.name },
+    return el('section', { class: 'card meal' + (need && !m.opt ? ' meal-need' : ''), 'aria-label': m.name, 'data-meal': m.id },
       el('div', { class: 'meal-head' }, el('span', { class: 'meal-name', text: m.name }), mark), body);
   }
   const o = OUTCOMES[e.outcome], msec = `meal-${S.current}-${m.id}`;
-  return el('details', { class: 'card meal meal-done' + (need && !m.opt ? ' meal-need' : ''), 'data-sec': msec, open: setOpen.has(msec) || editing || (S.sel && posts.some((p) => S.sel.includes(p.id))), 'aria-label': m.name },
+  return el('details', { class: 'card meal meal-done' + (need && !m.opt ? ' meal-need' : ''), 'data-meal': m.id, 'data-sec': msec, open: setOpen.has(msec) || editing || (S.sel && posts.some((p) => S.sel.includes(p.id))), 'aria-label': m.name },
     el('summary', { class: 'meal-head' },
       el('span', { class: 'meal-name' }, m.name,
         posts.length ? el('small', { class: 'meal-what', text: posts.map((p) => p.name).join(', ') }) : null),
@@ -259,6 +259,17 @@ function startPill() {
   return el('span', { class: 'wk-pill st-pill', title: `Mot startvägningen ${v(r.w0)} ${wUnit()}` }, `🏁 ${shortDate(r.s)} `,
     el('strong', { class: 'delta' + (r.d < 0 ? ' down' : r.d > 0 ? ' up' : ''), text: `${r.d === 0 ? '±0' : (r.d < 0 ? '−' : '+') + v(r.d)} ${wUnit()}` }));
 }
+// Cirkelrad överst på Dag (Design v6, mönster från Instagram): dagens måltider, ringen visar hur det gick. Tryck → måltidens kort.
+function mealStories(posts) {
+  const h = dayHabits();
+  return el('div', { class: 'g-stories meal-stories no-swipe', role: 'list', 'aria-label': 'Dagens måltider' }, S.state.meals.map((m) => {
+    const e = h[m.id], o = e && OUTCOMES[e.outcome], food = posts.some((p) => p.m === m.id);
+    const cls = o ? 'ms-' + e.outcome : food ? 'ms-food' : 'ms-empty';
+    return el('button', { class: 'g-story ' + cls, role: 'listitem', 'data-act': 'mealjump', 'data-id': m.id, 'aria-label': m.name },
+      el('span', { class: 'g-story-ring' }, el('span', { class: 'g-story-in', 'aria-hidden': 'true', text: o ? o.icon : food ? '🥗' : '+' })),
+      el('span', { class: 'g-story-lbl', text: m.name }));
+  }));
+}
 export function viewToday() {
   if (S.add) return viewAdd();
   const isToday = S.current === today();
@@ -270,6 +281,7 @@ export function viewToday() {
   if (S.sel) S.sel = S.sel.filter((id) => posts.some((p) => p.id === id));
   return [
     S.sel ? selBar() : null,
+    S.sel ? null : mealStories(posts),
     el('div', { class: 'card day-head' },
     stepper('Byt dag', ['prev', 'Föregående dag'], 'today', ['next', 'Nästa dag'], isToday,
       isToday ? [el('span', { class: 'today-badge', text: 'IDAG' }), dateTitle(S.current)] : dateTitle(S.current), null, isToday ? '' : 'not-today'),

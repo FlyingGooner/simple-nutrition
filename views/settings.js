@@ -1,5 +1,5 @@
 // View: Inställningar – grupperna Vanor, Träning, Kalorier och Allmänt, var och en hopfälld för sig (beslut 2026-11-09).
-import { goalFor, goalMeaning, findRef, addDays, currentWeight, weightPlan } from '../store.js';
+import { goalFor, goalMeaning, findRef, addDays, currentWeight, weightPlan, habitStreak } from '../store.js';
 import { today, S, setOpen, el, kcal, pct, shortDate, LAYOUT, LAYOUT_VIEWS, layoutOf, imperial, wOut, wUnit, fmtNum, habitsOnly } from '../ui.js';
 import { PLAN_MAX } from '../habit-store.js';
 import { savedPassword } from './data.js';
@@ -128,6 +128,18 @@ function aliasSection() {
   ];
 }
 
+// Profilhuvud (Design v6, mönster från Instagram): appens ikon i en ring och tre tal – dagar i rad, dagar loggade, måltider.
+function profile() {
+  const st = habitStreak(S.state, today()) || 0, days = new Set([...Object.keys(S.state.log || {}).filter((k) => (S.state.log[k] || []).length), ...Object.keys(S.state.habits || {})]).size;
+  const ico = self.Glass ? self.Glass.icon('heart') : null;
+  return el('section', { class: 'g-profile', 'aria-label': 'Översikt' },
+    el('div', { class: 'g-avatar', 'aria-hidden': 'true' }, el('span', {}, ico || '💚')),
+    el('div', { class: 'g-pstats' },
+      el('div', {}, el('strong', { text: String(st), 'data-no-tr': '' }), el('span', { text: 'dagar i rad' })),
+      el('div', {}, el('strong', { text: String(days), 'data-no-tr': '' }), el('span', { text: 'dagar loggade' })),
+      el('div', {}, el('strong', { text: String(S.state.meals.length), 'data-no-tr': '' }), el('span', { text: 'måltider' }))),
+    el('p', { class: 'g-pname' }, el('strong', { text: 'Fitness buddy' }), el('span', { text: habitsOnly() ? 'Bara vanor' : 'Vanor och kalorier' })));
+}
 export function viewSettings() {
   if (S.add?.target === 'dish') return viewAdd();
   if (S.dish) return dishEditor();
@@ -142,6 +154,7 @@ export function viewSettings() {
     el('summary', { class: 'set-group' }, el('span', { class: 'set-gtitle', text: title }), el('span', { class: 'set-hint', text: hint })), kids);
   const goalHint = [['workoutGoal', 'Alla'], ['gymGoal', 'Gym'], ['cardioGoal', 'Kond.']].filter(([k]) => s[k]).map(([k, l]) => `${l} ${s[k]}`).join(' · ');
   return [
+    profile(),
     group('habits', 'Vanor', `Minst ${pct(s.successThreshold)}`,
       sec('track', 'Vad följer du?', habitsOnly() ? 'Bara vanor' : 'Vanor och kalorier',
         el('label', { class: 'goal-row' }, el('span', { text: 'Följ' }),
@@ -197,6 +210,8 @@ export function viewSettings() {
         el('label', { class: 'goal-row' }, el('span', { text: 'Tema' }),
           el('select', { 'data-act': 'theme', 'aria-label': 'Tema' },
             [['standard', 'Standard'], ['chalk', 'Griffeltavla']].map(([v, l]) => el('option', { value: v, selected: self.THEME.get() === v, text: l })))),
+        el('label', { class: 'goal-row' }, el('span', { text: 'Genomskinligt glas' }),
+          el('input', { type: 'checkbox', role: 'switch', 'data-act': 'glass', checked: self.Glass ? self.Glass.on : true, 'aria-label': 'Genomskinligt glas' })),
         el('label', { class: 'goal-row' }, el('span', { text: 'Måttsystem' }),
           el('select', { 'data-act': 'units', 'aria-label': 'Måttsystem' },
             [['metric', 'Metriskt (g, dl, kg, km)'], ['imperial', 'Imperial (oz, cup, lb, mi)']].map(([v, l]) => el('option', { value: v, selected: imperial() === (v === 'imperial'), text: l })))),

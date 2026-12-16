@@ -508,3 +508,5 @@ I18N.add({
 ]);
 I18N.add({ 'Inget loggat de här veckorna.': 'Nothing logged in these weeks.', '(den här)': '(this one)' });
 I18N.add({ '🛒 Kopiera som inköpslista': '🛒 Copy as shopping list', 'Kopierad – klistra in under Importera text i Shopping buddy': 'Copied – paste it under Import text in Shopping buddy' });
+I18N.add({ 'Dagens måltider': "Today's meals", 'Genomskinligt glas': 'Translucent glass' });   // Design v6 (2026-12-16)
+I18N.add({ 'Översikt': 'Overview', 'dagar loggade': 'days logged', 'måltider': 'meals' });
