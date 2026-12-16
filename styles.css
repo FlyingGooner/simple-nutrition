@@ -938,11 +938,3 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; u
 /* Toppen tät (2026-12-12, minimalistiskt): namn och version små, på en rad (storleken i polish.css). */
 .topbar { padding-top: 6px; padding-bottom: 2px; }
 
-/* Design v6 (2026-12-16): cirkelraden med dagens måltider överst på Dag. Ringen: grön enligt plan, orange fusk, grå hoppade över, appens färg = mat loggad. */
-.meal-stories .g-story-in { font-size: 1.5rem; }
-.meal-stories .ms-followed .g-story-ring { background: #34c759; }
-.meal-stories .ms-cheat .g-story-ring { background: conic-gradient(from 200deg, #ff9500, #ff2d55, #ff9500); }
-.meal-stories .ms-skipped .g-story-ring { background: var(--outline); }
-.meal-stories .ms-food .g-story-ring { background: var(--primary); }
-.meal-stories .ms-empty .g-story-in { font-size: 1.5rem; font-weight: 300; color: var(--on-surface-variant); }
-[data-meal] { scroll-margin-top: calc(72px + env(safe-area-inset-top)); }

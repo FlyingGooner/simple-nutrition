@@ -259,17 +259,6 @@ function startPill() {
   return el('span', { class: 'wk-pill st-pill', title: `Mot startvägningen ${v(r.w0)} ${wUnit()}` }, `🏁 ${shortDate(r.s)} `,
     el('strong', { class: 'delta' + (r.d < 0 ? ' down' : r.d > 0 ? ' up' : ''), text: `${r.d === 0 ? '±0' : (r.d < 0 ? '−' : '+') + v(r.d)} ${wUnit()}` }));
 }
-// Cirkelrad överst på Dag (Design v6, mönster från Instagram): dagens måltider, ringen visar hur det gick. Tryck → måltidens kort.
-function mealStories(posts) {
-  const h = dayHabits();
-  return el('div', { class: 'g-stories meal-stories no-swipe', role: 'list', 'aria-label': 'Dagens måltider' }, S.state.meals.map((m) => {
-    const e = h[m.id], o = e && OUTCOMES[e.outcome], food = posts.some((p) => p.m === m.id);
-    const cls = o ? 'ms-' + e.outcome : food ? 'ms-food' : 'ms-empty';
-    return el('button', { class: 'g-story ' + cls, role: 'listitem', 'data-act': 'mealjump', 'data-id': m.id, 'aria-label': m.name },
-      el('span', { class: 'g-story-ring' }, el('span', { class: 'g-story-in', 'aria-hidden': 'true', text: o ? o.icon : food ? '🥗' : '+' })),
-      el('span', { class: 'g-story-lbl', text: m.name }));
-  }));
-}
 export function viewToday() {
   if (S.add) return viewAdd();
   const isToday = S.current === today();
@@ -281,7 +270,6 @@ export function viewToday() {
   if (S.sel) S.sel = S.sel.filter((id) => posts.some((p) => p.id === id));
   return [
     S.sel ? selBar() : null,
-    S.sel ? null : mealStories(posts),
     el('div', { class: 'card day-head' },
     stepper('Byt dag', ['prev', 'Föregående dag'], 'today', ['next', 'Nästa dag'], isToday,
       isToday ? [el('span', { class: 'today-badge', text: 'IDAG' }), dateTitle(S.current)] : dateTitle(S.current), null, isToday ? '' : 'not-today'),

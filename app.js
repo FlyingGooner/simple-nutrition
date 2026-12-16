@@ -432,7 +432,6 @@ app.addEventListener('click', (ev) => {
     }
     // Lägg till
     case 'addopen': S.open = null; openAdd('meal', id); return;
-    case 'mealjump': { const c = Array.from(document.querySelectorAll('[data-meal]')).find((n) => n.dataset.meal === id); if (c) { if (c.tagName === 'DETAILS') c.open = true; c.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); } return; }   // Design v6: cirkelraden på Dag
     case 'addclose': S.add = null; break;
     case 'addtab': S.add.tab = S.lastTab = val; S.add.q = ''; S.add.pick = S.add.dpick = S.add.est = null; render(); document.getElementById('add-q')?.focus(); return;
     case 'showall': S.add.all = true; redrawResults(); return;
