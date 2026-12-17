@@ -196,7 +196,8 @@ function mealCard(m, posts) {
       el('div', { class: 'meal-head' }, el('span', { class: 'meal-name', text: m.name }), mark), body);
   }
   const o = OUTCOMES[e.outcome], msec = `meal-${S.current}-${m.id}`;
-  return el('details', { class: 'card meal meal-done' + (need && !m.opt ? ' meal-need' : ''), 'data-meal': m.id, 'data-sec': msec, open: setOpen.has(msec) || editing || (S.sel && posts.some((p) => S.sel.includes(p.id))), 'aria-label': m.name },
+  const fold = S.folded === m.id; if (fold) S.folded = null;   // 2026-12-17: nyss vald vana – raden tonar in efter det gamla kortet (styles.css)
+  return el('details', { class: 'card meal meal-done' + (need && !m.opt ? ' meal-need' : '') + (fold ? ' meal-fold' : ''), 'data-meal': m.id, 'data-sec': msec, open: setOpen.has(msec) || editing || (S.sel && posts.some((p) => S.sel.includes(p.id))), 'aria-label': m.name },
     el('summary', { class: 'meal-head' },
       el('span', { class: 'meal-name' }, m.name,
         posts.length ? el('small', { class: 'meal-what', text: posts.map((p) => p.name).join(', ') }) : null),

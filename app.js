@@ -351,6 +351,7 @@ app.addEventListener('click', (ev) => {
       }
       const e = S.state.habits[S.current]?.[id];
       dropLevels(S.state, S.current, id, e?.outcome === 'cheat' ? quickGroup(e.reason, id.startsWith('extra-')) : null);
+      S.folded = e && (e.outcome !== 'cheat' || e.reason) ? id : null;   // kortet fälls ihop: raden tonar in (views/today.js)
       buzz(); persist(); break;
     }
     case 'reason': {
@@ -358,7 +359,7 @@ app.addEventListener('click', (ev) => {
       if (!e) return;
       if (e.reason === val) delete e.reason; else e.reason = val;
       dropLevels(S.state, S.current, id, quickGroup(e.reason, id.startsWith('extra-')));
-      buzz(); persist(); break;
+      S.folded = e.reason ? id : null; buzz(); persist(); break;
     }
     case 'level': {   // v0.9: kcal-nivå för fusk
       if (!S.state.habits[S.current]?.[id]) return;
@@ -903,6 +904,13 @@ window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); S.in
 // picker, while adding/editing or while a text field still has focus), then ask about backup.
 let filePick = false;
 app.addEventListener('click', (ev) => { if (ev.target.id === 'import-file') filePick = true; }, true);
+// 2026-12-17: utfällt innehåll tonar in bara när användaren själv fäller ut – aldrig vid omritning (styles.css, d-in).
+app.addEventListener('click', (ev) => {
+  const d = ev.target.closest?.('summary')?.parentElement;
+  if (!(d instanceof HTMLDetailsElement) || d.open) return;
+  // I nästa bildruta, när den är öppen: Chrome startar inte animeringen om klassen sätts medan innehållet är dolt.
+  requestAnimationFrame(() => { if (!d.open) return; d.classList.add('d-in'); setTimeout(() => d.classList.remove('d-in'), 420); });
+}, true);
 const typingField = () => document.activeElement?.matches?.('textarea, input:is([type=text], [type=search], :not([type]))') ? document.activeElement : null;
 S.lastToday = today();
 // v0.12.0: the open day/week/month follows today past midnight, unless the user has browsed elsewhere.

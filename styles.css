@@ -232,7 +232,7 @@ main .set-sec + .set-sec, main .set-sec + .help-wrap, main .set-sec + .card { ma
 .set-group { margin: 20px 4px 8px; }
 .set-sec > summary { display: flex; align-items: center; gap: 8px; min-height: 48px; cursor: pointer; list-style: none; }
 .set-sec > summary::-webkit-details-marker { display: none; }
-.set-sec > summary::before { content: '▸'; color: var(--muted); transition: transform .15s; }
+.set-sec > summary::before { content: '▸'; color: var(--muted); transition: transform .3s var(--m3-emph); }
 .set-sec[open] > summary::before { transform: rotate(90deg); }
 .set-title { font-weight: 500; }
 .set-hint { margin-left: auto; color: var(--muted); font-size: .8125rem; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 60%; }
@@ -364,7 +364,7 @@ main .meals > .card + .card { margin-top: 0; }
 .meal-food { margin-top: 6px; }
 .meal-food > summary { display: flex; align-items: center; gap: 8px; cursor: pointer; list-style: none; }
 .meal-food > summary::-webkit-details-marker { display: none; }
-.meal-food > summary::before { transition: transform .15s; }
+.meal-food > summary::before { transition: transform .3s var(--m3-emph); }
 .meal-food[open] > summary::before { transform: rotate(90deg); }
 .meal-food > summary .meal-kcal { margin-left: auto; }
 .meal-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 4px; }
@@ -376,7 +376,7 @@ main .meals > .card + .card { margin-top: 0; }
 .set-group-wrap { margin-top: 10px; }
 .set-group-wrap > summary.set-group { display: flex; align-items: center; gap: 8px; min-height: 48px; margin: 0; padding: 0 4px; cursor: pointer; list-style: none; font-size: .875rem; }
 .set-group-wrap > summary::-webkit-details-marker { display: none; }
-.set-group-wrap > summary::before { content: "▸"; color: var(--muted); transition: transform .15s; }
+.set-group-wrap > summary::before { content: "▸"; color: var(--muted); transition: transform .3s var(--m3-emph); }
 .set-group-wrap[open] > summary::before { transform: rotate(90deg); }
 .set-gtitle { color: var(--fg); font-weight: 500; }
 main .set-group-wrap > .card + .card, main .set-group-wrap > .set-sec + .set-sec { margin-top: 10px; }
@@ -642,7 +642,7 @@ main .day-head + * { margin-top: 10px; }
 .meal-food { border-top: 0; margin: 8px 0 6px; }
 .meal-food > summary { min-height: 44px; padding: 0 12px; border-radius: var(--r-md); background: var(--surface-container-high); font-size: .875rem; color: var(--on-surface-variant); }
 .meal-food > summary::before { content: none; }
-.meal-food > summary::after { content: '›'; font-size: 1.25rem; line-height: 1; color: var(--muted); transition: transform .15s; }
+.meal-food > summary::after { content: '›'; font-size: 1.25rem; line-height: 1; color: var(--muted); transition: transform .3s var(--m3-emph); }
 .meal-food[open] > summary::after { transform: rotate(90deg); }
 .meal-food > summary .meal-kcal { font-size: .8125rem; }
 .meal-food[open] > summary { margin-bottom: 4px; }
@@ -812,9 +812,13 @@ dialog::backdrop { background: rgba(0,0,0,.32); }
 #snackbar { border-radius: var(--r-md); }
 #snackbar:not([hidden]) { animation: m3e-up .4s var(--spring); }
 @keyframes m3e-up { from { opacity: 0; translate: 0 16px; } to { opacity: 1; translate: 0 0; } }
-/* Utfällbara delar fjädrar fram */
-details[open] > :not(summary) { animation: m3e-in .35s var(--spring); }
-@keyframes m3e-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+/* Utfällbara delar (2026-12-17): ingen egen CSS-animering längre – den kördes om vid varje omritning (utfälld mat blinkade
+   när en vana valdes) och krockade med motion.js, som redan låter nytt innehåll glida in (m3-soft) och resten glida undan. */
+/* Bara när användaren själv fäller ut (klassen d-in sätts vid tryck på summary i app.js): innehållet tonar in. */
+details.d-in[open] > :not(summary) { animation: m3-soft 360ms var(--m3-emph-dec) both; }
+/* Nyss vald vana (2026-12-17): den hopfällda raden tonar in när det gamla kortet tonat bort – ingen dubbel rubrik. */
+.meal-fold > summary { animation: m3-soft 280ms var(--m3-emph-dec) 80ms both; }
+@media (prefers-reduced-motion: reduce) { details.d-in[open] > :not(summary), .meal-fold > summary { animation: none; } }
 /* Menyraden: aktiv indikator fjädrar */
 #nav button, .tab, #nav .pill, .tab span { transition: background-color .25s, color .25s, width .4s var(--spring), transform .35s var(--spring-fast); }
 @media (prefers-reduced-motion: reduce) {

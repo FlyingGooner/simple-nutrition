@@ -15,6 +15,7 @@ export const S = {
   month: today().slice(0, 7),// Historik: YYYY-MM
   sel: null,                 // Idag: ids of marked posts (markeringsläge, a layer) or null
   selCopy: false,            // Idag: the Kopiera till-row under the bar is open
+  folded: null,              // Idag: meal id whose habit was just chosen – its folded row fades in once (styles.css meal-fold)
   installPrompt: null,
 };
 export const setOpen = new Set();   // Inställningar: open sections (data-sec), kept across re-renders
