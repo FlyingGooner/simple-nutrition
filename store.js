@@ -479,7 +479,40 @@ export function searchFoods(state, text, all = false, max = 30) {
   if (all || !first.length) return { hits: [...first, ...rest].slice(0, max), more: 0 };
   return { hits: first.slice(0, max), more: rest.length };
 }
+// Färs med reglage (2026-12-17): andel nöt och fetthalt → näring per 100 g rå färs, i stället för fasta varianter.
+// Protein följer fetthalten linjärt per djurslag (anpassat till Livsmedelsverkets sju rå färser: nöt 10/15 %, gris 8/15/20 %,
+// blandfärs 70/30 och 50/50 – alla inom 2 kcal och 0,1 g protein), energi = 9·fett + 4·protein, inga kolhydrater.
+export const MINCE = { 'Nötfärs': 100, 'Fläskfärs': 0, 'Blandfärs': null };   // null = andelen nöt väljs med reglage
+export const MINCE_FAT = [3, 25], MINCE_BEEF = [10, 90];
+const MIX_RE = /^b:mix-(\d{1,3})-(\d{1,2})$/;
+export function minceN(beef, fat) {
+  const b = beef / 100, p = b * (22.24 - 0.19 * fat) + (1 - b) * (19.33 - 0.167 * fat);
+  return [Math.round(9 * fat + 4 * p), Math.round(p * 10) / 10, 0, fat];
+}
+const mixFood = (beef) => (beef === 100 ? 'Nötfärs' : beef === 0 ? 'Fläskfärs' : 'Blandfärs');
+const mixOk = (beef, fat) => fat >= MINCE_FAT[0] && fat <= MINCE_FAT[1] && (beef === 0 || beef === 100 || (beef >= MINCE_BEEF[0] && beef <= MINCE_BEEF[1]));
+// Variant för en vald blandning; ref b:mix-<andel nöt>-<fett>. Namnet blir t.ex. "Blandfärs, Nöt 35 / gris 65, fett 17 %".
+export function minceVariant(beef, fat) {
+  const mixed = beef > 0 && beef < 100;
+  return { label: mixed ? `Nöt ${beef} / gris ${100 - beef}, fett ${fat} %` : `Fett ${fat} %`, ref: `b:mix-${beef}-${fat}`, n: minceN(beef, fat), mix: { beef, fat } };
+}
+// Startläge för reglagen ur en variant: egen blandning, annars andel nöt ur namnet ("Nöt 70 / gris 30") och fetthalten avrundad.
+export function mixOf(foodName, v) {
+  if (v.mix) return { ...v.mix };
+  const beef = MINCE[foodName] ?? Number((/Nöt (\d+)/.exec(v.label) || [])[1] ?? 70);
+  const fat = Math.min(MINCE_FAT[1], Math.max(MINCE_FAT[0], Math.round(v.n[3])));
+  return { beef, fat };
+}
+export function mixFoodOf(ref) {
+  const m = MIX_RE.exec(ref);
+  return m && mixOk(+m[1], +m[2]) ? mixFood(+m[1]) : null;
+}
 export function findRef(state, ref) {
+  const mx = MIX_RE.exec(ref);
+  if (mx) {
+    const beef = +mx[1], fat = +mx[2], f = mixOk(beef, fat) && index().core.find((x) => x.name === mixFood(beef));
+    return f ? { ...f, v: [minceVariant(beef, fat), ...f.v] } : null;
+  }
   if (ref.startsWith('u:')) return ownFoods(state).find((f) => f.v[0].ref === ref) || null;
   const { core, products, more } = index();
   if (ref.startsWith('p:')) return products.find((f) => f.v.some((v) => v.ref === ref)) || null;

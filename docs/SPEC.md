@@ -200,6 +200,7 @@ All användardata i **en** `localStorage`-nyckel, `sn.data` (prefix `sn.` enligt
 |---|---|
 | `l:<id>` | Livsmedelsverkets livsmedel |
 | `b:<id>` | Beräknad variant (id från `foods.js`) |
+| `b:mix-<nöt>-<fett>` | Färs med reglage (2026-12-17): andel nöt 0/100 eller 10–90 %, fett 3–25 %; näring ur `minceN()` |
 | `u:<id>` | Egen produkt |
 | `r:<id>` | Egen rätt |
 
@@ -270,6 +271,7 @@ All användardata i **en** `localStorage`-nyckel, `sn.data` (prefix `sn.` enligt
 - Rådata `data/indata/livsmedelsverket.json` hämtades en gång 2026-11-09. Ny hämtning bara vid ny version; ett permanent hämtverktyg kräver förhandsprövning av `granskning`.
 - `tools/build-data.ps1` (inga nätverksanrop) bygger `data/foods.js` från rådatan, `data/indata/varugrupper.csv` (kärnvaror, varianter, sökord) och `data/indata/matt.csv` (mått).
 - Varianter = vanliga butiksalternativ, högst 5. Saknas en hos Livsmedelsverket beräknas den (bara kött/mejeri): `=fett|A|B` linjärt, `=fett|A` fettjustering (9 kcal/g). Märks `calc` och visas "beräknad från Livsmedelsverkets data".
+- **Färs med reglage (beslut 2026-12-17):** Nötfärs, Fläskfärs och Blandfärs väljs med reglage i stället för chips: fetthalt 3–25 % (steg 1) och för Blandfärs andel nöt 10–90 % (steg 5). `minceN()` i `store.js`: protein linjärt mot fett per djurslag (nöt 22,24 − 0,19·fett, gris 19,33 − 0,167·fett), vägt efter andelen, kcal = 9·fett + 4·protein; stämmer med Livsmedelsverkets sju rå färser inom 2 kcal (test). Posten får ref `b:mix-<nöt>-<fett>`; `findRef()` bygger varan och varianten ur ref:en. Startläge: senast loggade blandning, annars vald variant. Varianterna i `varugrupper.csv` finns kvar för sökträffar och gamla loggar.
 - Förvald variant = det vanligaste alternativet (beslut 2026-11-12): t.ex. Mellanmjölk, Normal 75 % (Bregott), ost 28 %, kokt potatis/ris/pasta. Ordningen styrs av `varugrupper.csv` (första raden per vara bär sökorden); scenarier i `app-data.ps1` låser förvalen.
 - Kvalitet: `tools/test-maltider.ps1` (30 vardagsrätter + en dag, `-Fil`) och `tools/test-data.ps1` (mot Livsmedelsverkets färdigrätter).
 - Appen gör inga nätverksanrop; all användardata ligger i `localStorage`.

@@ -1,11 +1,11 @@
 // Simple nutrition – no external calls, localStorage only. See CLAUDE.md. Views in views/*.js, shared state in ui.js.
 import { load, save, validate, validDate, currentWeight, weightPlan, addDays, weekStart, setGoal, findRef, cleanText, uid, dishTotal } from './store.js';
 import { numFmt, today, S, setOpen, kcal, dateTitle, parseNum, wType, isCardio, parseDur, fmtNum, amountText, layoutOf, LAYOUT_VIEWS } from './ui.js';
-import { lastPost, pastOutcome, QUICK_ADD, setLevel, dropLevels, quickGroup, EST_MAX } from './store.js';
+import { lastPost, pastOutcome, QUICK_ADD, setLevel, dropLevels, quickGroup, EST_MAX, MINCE, mixOf, mixFoodOf } from './store.js';
 import { mealName, wIn, wOut, wUnit, shortDate, dIn, dUnit, setUnits, setTrack } from './ui.js';
 import { topLayer, layerDepth, closeTop, dishDirty, defaultQuickG, syncDialogs } from './nav.js';
 import { viewToday, dayPosts, dayText, openWeightDialog } from './views/today.js';
-import { resultsList, pickGrams, pickSum, unitsOf, isBulk, bulkDefault, EST_GROUP } from './views/add.js';
+import { resultsList, pickGrams, pickSum, unitsOf, isBulk, bulkDefault, EST_GROUP, pickV, mixText } from './views/add.js';
 import { viewWeek } from './views/week.js';
 import { viewTrend } from './views/trend.js';
 import { viewHistory } from './views/history.js';
@@ -221,9 +221,13 @@ function openPick(food, hit = null) {   // hit: variant index the search word ma
   const v0 = hit ?? 0, u0 = unitsOf(food.v[v0])[0][0];
   S.add.pick = { food, vi: v0, unit: u0, amount: bulkDefault(u0), last: null };
   // F1: förifyll med senast loggade mängd för samma vara (någon av dess varianter).
-  const refs = food.v.map((v) => v.ref), lp = lastPost(S.state, (r) => (hit == null ? refs.includes(r) : r === refs[hit]));
+  // Färs (2026-12-17): reglage i stället för varianter; senast loggade blandning (b:mix-…) eller vald variant ger startläget.
+  const mince = food.name in MINCE && !food.product && !food.own && !food.more;
+  const refs = food.v.map((v) => v.ref), lp = lastPost(S.state, (r) => (hit == null ? refs.includes(r) || (mince && mixFoodOf(r) === food.name) : r === refs[hit]));
+  if (mince) S.add.pick.mix = mixOf(food.name, food.v[v0]);
   if (lp && lp.g > 0) {
-    const vi = refs.indexOf(lp.ref), us = unitsOf(food.v[vi]), byUnit = lp.u && us.find((x) => x[0] === lp.u[0]);
+    const vi = Math.max(0, refs.indexOf(lp.ref)), us = unitsOf(food.v[vi]), byUnit = lp.u && us.find((x) => x[0] === lp.u[0]);
+    if (mince) S.add.pick.mix = mixOf(food.name, refs.includes(lp.ref) ? food.v[vi] : findRef(S.state, lp.ref).v[0]);
     const bulk = us[us.length - 1];   // g, or ml for liquids
     Object.assign(S.add.pick, { vi, unit: byUnit ? byUnit[0] : bulk[0], amount: amt(byUnit ? lp.u[1] : bulk[1] === 1 ? Math.round(lp.g) : Math.round(lp.g / bulk[1] * 10) / 10), last: amountText(lp) });
   }
@@ -440,14 +444,14 @@ app.addEventListener('click', (ev) => {
     case 'variant': { const p = S.add.pick; p.vi = Number(val); const us = unitsOf(p.food.v[p.vi]);
       if (!us.some((x) => x[0] === p.unit)) { p.unit = us[0][0]; p.amount = isBulk(p.unit) ? '100' : '1'; } break; }
     case 'unit': {   // Steg B: byte av enhet räknar om talet
-      const p = S.add.pick, x = unitsOf(p.food.v[p.vi]).find((u) => u[0] === val);
+      const p = S.add.pick, x = unitsOf(pickV(p)).find((u) => u[0] === val);
       if (!x || p.unit === val) break;
       const g = pickGrams(p); p.unit = val;
       p.amount = Number.isFinite(g) ? amt(isBulk(val) ? Math.round(g / x[1]) : Math.round(g / x[1] * 10) / 10) : isBulk(val) ? '100' : '1';
       break; }
     case 'unpick': { const y = S.add.scroll || 0; closeTop(S); render(); scrollTo(0, y); return; }   // no focus: keyboard would hide the list
     case 'addsave': {
-      const p = S.add.pick, v = p.food.v[p.vi], g = pickGrams(p);
+      const p = S.add.pick, v = pickV(p), g = pickGrams(p);
       if (!(g > 0 && g <= 10000)) { errText('add-error', 'Ange en mängd, t.ex. 150 g eller 2 dl.'); return; }
       const name = cleanText(v.label ? `${p.food.name}, ${v.label}` : p.food.name);
       if (S.add.target === 'dish') {
@@ -519,7 +523,7 @@ app.addEventListener('click', (ev) => {
       if (!w || ['__proto__', 'constructor', 'prototype'].includes(w)) { errText('add-error', 'Skriv ett sökord.'); return; }
       if (Object.keys(S.state.aliases).length >= 1000 && !(w in S.state.aliases)) { errText('add-error', 'Max 1 000 sökord.'); return; }
       const p = S.add.pick;
-      S.state.aliases[w] = p.food.v[p.vi].ref; S.add.alias = false; persist(); render();
+      S.state.aliases[w] = pickV(p).ref; S.add.alias = false; persist(); render();
       snackbar(`Sökordet "${w}" sparat`, null, null, 2500);
       return;
     }
@@ -770,6 +774,12 @@ app.addEventListener('input', (ev) => {
     document.getElementById('pick-sum').textContent = pickSumText();
   }
   if (t.dataset.act === 'dname' && S.dish) S.dish.name = t.value;
+  if ((t.dataset.act === 'mixbeef' || t.dataset.act === 'mixfat') && S.add?.pick?.mix) {   // färsreglagen: bara texterna, inte hela vyn
+    const m = S.add.pick.mix; m[t.dataset.act === 'mixbeef' ? 'beef' : 'fat'] = Number(t.value);
+    const set = (id, s) => { const o = document.getElementById(id); if (o) o.textContent = s; };
+    set('mix-beef-t', `Nöt ${m.beef} % · gris ${100 - m.beef} %`); set('mix-fat-t', `Fetthalt ${m.fat} %`);
+    set('mix-n', mixText(pickV(S.add.pick).n)); set('pick-sum', pickSumText());
+  }
 });
 // v0.12.0: note and plan also save while typing (500 ms), since change may never fire when the phone is locked.
 const typing = new Map();

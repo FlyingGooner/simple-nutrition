@@ -1,6 +1,6 @@
 // View: Lägg till – shown in place of Idag (or of the dish editor when adding an ingredient: S.add.target === 'dish').
 // Tabs Senaste, Varor, Rätter. Search results are redrawn into #add-results on input, so the search field keeps focus.
-import { searchFoods, recent, findRef, postN, QUICK_ADD, OUTCOMES } from '../store.js';
+import { searchFoods, recent, findRef, postN, QUICK_ADD, OUTCOMES, MINCE, MINCE_FAT, MINCE_BEEF, minceVariant } from '../store.js';
 import { S, el, kcal, fmtNum, amountText, mealName, parseNum, imperial, OZ, FLOZ, CUP } from '../ui.js';
 import { dishResults, dishPickCard } from './dishes.js';
 
@@ -26,16 +26,20 @@ export function unitsOf(v) {
 }
 export const isBulk = (unit) => unit === 'g' || unit === 'ml' || unit === 'oz' || unit === 'fl oz';   // sista enheten (vikt/volym)
 export const bulkDefault = (unit) => (unit === 'g' || unit === 'ml' ? '100' : unit === 'oz' || unit === 'fl oz' ? '4' : '1');
+// Vald variant: färs med reglage (pick.mix) räknas fram, annars den valda varianten.
+export const pickV = (pick) => (pick.mix ? minceVariant(pick.mix.beef, pick.mix.fat) : pick.food.v[pick.vi]);
+// Per 100 g för färsreglagen.
+export const mixText = (n) => `Per 100 g: ${kcal(n[0])} kcal · ${fmtNum(n[1], 1)} g protein · ${fmtNum(n[3], 0)} g fett`;
 // Grams for the current pick, or NaN.
 export function pickGrams(pick) {
   const a = parseNum(pick.amount);
   if (!(a > 0)) return NaN;
-  const x = unitsOf(pick.food.v[pick.vi]).find((u) => u[0] === pick.unit);
+  const x = unitsOf(pickV(pick)).find((u) => u[0] === pick.unit);
   return x ? a * x[1] : NaN;
 }
 // "2 st (90 g) · 150 kcal", "150 g · 200 kcal", or "Ange mängd".
 export function pickSum(pick) {
-  const v = pick.food.v[pick.vi], g = pickGrams(pick);
+  const v = pickV(pick), g = pickGrams(pick);
   if (!Number.isFinite(g)) return 'Ange mängd';
   const a = fmtNum(parseNum(pick.amount), 2);
   const w = imperial() ? `${fmtNum(g / OZ, 1)} oz` : `${fmtNum(g, 0)} g`;
@@ -91,13 +95,24 @@ export function resultsList() {
   ];
 }
 
+// Färs (2026-12-17): reglage för andel nöt (bara Blandfärs) och fetthalt; texterna uppdateras medan man drar (app.js, input).
+function mixSliders(p, beefToo) {
+  const m = p.mix;
+  return el('div', { class: 'mix' },
+    beefToo ? el('label', { class: 'range' }, el('span', { id: 'mix-beef-t', text: `Nöt ${m.beef} % · gris ${100 - m.beef} %` }),
+      el('input', { type: 'range', min: MINCE_BEEF[0], max: MINCE_BEEF[1], step: 5, value: m.beef, 'data-act': 'mixbeef', 'aria-label': 'Andel nöt' })) : null,
+    el('label', { class: 'range' }, el('span', { id: 'mix-fat-t', text: `Fetthalt ${m.fat} %` }),
+      el('input', { type: 'range', min: MINCE_FAT[0], max: MINCE_FAT[1], step: 1, value: m.fat, 'data-act': 'mixfat', 'aria-label': 'Fetthalt' })),
+    el('p', { class: 'muted small', id: 'mix-n', text: mixText(pickV(p).n) }));
+}
+
 function pickCard() {
-  const p = S.add.pick, f = p.food, v = f.v[p.vi];
+  const p = S.add.pick, f = p.food, v = pickV(p);
   const units = unitsOf(v).map((x) => x[0]);
   const forDish = S.add.target === 'dish';
   return el('section', { class: 'card pick' },
     el('h2', { text: f.name }),
-    f.v.length > 1 ? el('div', { class: 'chips', role: 'group', 'aria-label': 'Variant' }, f.v.map((x, i) =>
+    p.mix ? mixSliders(p, MINCE[f.name] == null) : f.v.length > 1 ? el('div', { class: 'chips', role: 'group', 'aria-label': 'Variant' }, f.v.map((x, i) =>
       el('button', { class: 'chip' + (i === p.vi ? ' on' : ''), 'data-act': 'variant', 'data-val': i, 'aria-pressed': i === p.vi ? 'true' : 'false', text: x.label }))) : null,
     el('div', { class: 'pick-row' },
       el('input', { type: 'text', inputmode: 'decimal', id: 'amount', value: p.amount, 'aria-label': 'Mängd', autocomplete: 'off' }),
