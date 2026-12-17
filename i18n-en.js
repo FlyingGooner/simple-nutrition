@@ -277,7 +277,7 @@ I18N.add({
   'Mellan 15 %': 'Medium 15 %', 'Ost': 'Cheese', 'Normal 28 %': 'Regular 28 %', 'Lätt 17 %': 'Light 17 %', 'Fet 31 %': 'Full-fat 31 %', 'Mozzarella': 'Mozzarella',
   'Smör': 'Butter', 'Normal 75 %': 'Regular 75 %', 'Lätt 40 %': 'Light 40 %', 'Mellan 60 %': 'Medium 60 %', 'Smör 80 %': 'Butter 80 %', 'Ägg': 'Eggs',
   'Rått/kokt': 'Raw/boiled', 'Stekt': 'Fried', 'Nötfärs': 'Beef mince', 'Normal 12 %': 'Regular 12 %', 'Mager 5 %': 'Lean 5 %', 'Blandfärs': 'Mixed mince',
-  'Nöt 70 / gris 30': 'Beef 70 / pork 30', 'Nöt 50 / gris 50': 'Beef 50 / pork 50', 'Fläskfärs': 'Pork mince', 'Normal 15 %': 'Regular 15 %', 'Mager 10 %': 'Lean 10 %',
+  'Nöt 70 / gris 30': 'Beef 70 / pork 30', 'Nöt 50 / gris 50': 'Beef 50 / pork 50', 'Nöt 35 / gris 65': 'Beef 35 / pork 65', 'Fläskfärs': 'Pork mince', 'Normal 15 %': 'Regular 15 %', 'Mager 10 %': 'Lean 10 %',
   'Kyckling': 'Chicken', 'Filé': 'Fillet', 'Lårfilé (utan skinn)': 'Thigh fillet (skinless)', 'Kött utan skinn': 'Meat without skin', 'Kött med skinn': 'Meat with skin',
   'Nötkött': 'Beef', 'Magert (innanlår, filé)': 'Lean (topside, fillet)', 'Ryggbiff/oxfilé': 'Sirloin/tenderloin', 'Högrev': 'Chuck', 'Entrecôte (med fettkant)': 'Rib-eye (with fat)',
   'Fläskkött': 'Pork', 'Fläskfilé': 'Pork fillet', 'Kotlett/karré (med fettkant)': 'Chop/neck (with fat)', 'Sidfläsk': 'Pork belly', 'Bacon': 'Bacon', 'Rått': 'Raw',
