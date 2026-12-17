@@ -1,4 +1,4 @@
-// Genererad av tools/build-data.ps1 – redigera inte. Källa: Livsmedelsverkets livsmedelsdatabas (hämtad 2026-11-09). Värden per 100 g: [kcal, protein, kolhydrater, fett].
+// Genererad av tools/data.mjs – redigera inte. Källa: Livsmedelsverkets livsmedelsdatabas (hämtad 2026-11-09). Värden per 100 g: [kcal, protein, kolhydrater, fett].
 const FOODS_SOURCE = { name: 'Livsmedelsverkets livsmedelsdatabas', fetched: '2026-11-09' };
 const FOODS_CORE = [
 {name:"Mjölk",q:["mjölk","lättmjölk","mellanmjölk","standardmjölk"],v:[{l:"Mellan 1,5 %",id:"150",n:[47,3.6,4.7,1.5],u:["dl",103],d:1.03},{l:"Lätt 0,5 %",id:"151",n:[39,3.6,4.8,0.5],u:["dl",103],d:1.03},{l:"Standard 3 %",id:"123",n:[60,3.6,4.6,3],u:["dl",103],d:1.03}]},
@@ -193,7 +193,6 @@ const FOODS_MORE = [
 [200,"Bröd vitt vete fibrer ca 2,5% typ baguette",270,8.5,53.2,1.7],
 [201,"Bröd vitt fullkorn surdeg fibrer 4,4% bakad i butik typ grov baguette",260,7.6,51.7,1.2],
 [202,"Bröd vitt fibrer 3,5%",284,8,46,6.4],
-[204,"Bröd vitt mjölk fibrer ca 3% typ Hönökaka",293,7.4,56.7,3.1],
 [205,"Bröd vitt vete typ scones",288,6.4,38.1,11.4],
 [206,"Bröd vitt vete ojäst fibrer 3% typ chapati",257,5.6,44.3,5.3],
 [208,"Bröd osötat rågsikt fibrer ca 3,5%",261,8.4,47.3,3.2],

@@ -1,4 +1,4 @@
-// Unit tests for store.js (ES module). Run: tools\test.ps1 simple-nutrition
+// Unit tests for store.js (ES module). Run: node template/tools/test-all.mjs (from the folder above the apps)
 import { genericName, defaults, validate, cleanText, postN, sumN, goalFor, setGoal, weekStats, exportText, importText, addDays, weekStart, isoWeek, mergeFdt, habitDay, setLevel, dropLevels, quickGroup, searchFoods, findRef, minceN, slideVariant, mixOf, slideFoodOf } from '../../store.js';
 const FDT = JSON.stringify({ app: 'follow-diet-tracker', format: 1, exported: '2026-11-09', data: { settings: { planText: 'Plan' }, days: { '2026-11-02': { breakfast: 'f', lunch: { o: 'c', r: 'craving', n: 'jobbet' }, 'extra-1': 'c' } }, weighIns: { '2026-11-02': 84.6, '2026-11-03': 999 }, workouts: { '2026-11-02': ['push,pull', { t: 'run', k: 5, s: 1500 }] } } });
 

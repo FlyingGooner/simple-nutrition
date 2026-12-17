@@ -1,5 +1,5 @@
 // @hash today
-// UI flow tests in dist/simple-nutrition.html with tools/tests/ui-seed.json (today = 2026-11-09). Run: tools\test.ps1 simple-nutrition
+// UI flow tests in dist/simple-nutrition.html with tools/tests/ui-seed.json (today = 2026-11-09). Run: node template/tools/test-all.mjs --ui (from the folder above the apps)
 const app = document.getElementById('app');
 const q = (s) => app.querySelector(s);
 const stored = () => JSON.parse(localStorage.getItem('sn.data'));
