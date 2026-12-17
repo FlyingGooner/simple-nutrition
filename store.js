@@ -479,40 +479,81 @@ export function searchFoods(state, text, all = false, max = 30) {
   if (all || !first.length) return { hits: [...first, ...rest].slice(0, max), more: 0 };
   return { hits: first.slice(0, max), more: rest.length };
 }
-// Färs med reglage (2026-12-17): andel nöt och fetthalt → näring per 100 g rå färs, i stället för fasta varianter.
-// Protein följer fetthalten linjärt per djurslag (anpassat till Livsmedelsverkets sju rå färser: nöt 10/15 %, gris 8/15/20 %,
-// blandfärs 70/30 och 50/50 – alla inom 2 kcal och 0,1 g protein), energi = 9·fett + 4·protein, inga kolhydrater.
-export const MINCE = { 'Nötfärs': 100, 'Fläskfärs': 0, 'Blandfärs': null };   // null = andelen nöt väljs med reglage
-export const MINCE_FAT = [3, 25], MINCE_BEEF = [10, 90];
-const MIX_RE = /^b:mix-(\d{1,3})-(\d{1,2})$/;
+// Reglage (2026-12-17) i stället för fasta varianter: fetthalt för färs och mejeri, och andel nöt för blandfärs.
+// fat = [min, max, steg] som i butiken. pts = Livsmedelsverkets poster [id, fett, kcal, protein, kolh] (test jämför med
+// livsmedelsverket.json); mellan två poster linjärt efter fetthalt, utanför dem fettjustering (9 kcal/g, övrigt lika).
+// other = varianter som inte ligger på skalan (egna chips bredvid reglaget, som heter name).
+export const SLIDE = {
+  'Mjölk': { key: 'mj', fat: [0.1, 4.2, 0.1], pts: [[5727, 0, 35, 3.6, 4.8], [151, 0.5, 39, 3.6, 4.8], [150, 1.5, 47, 3.6, 4.7], [123, 3, 60, 3.6, 4.6], [127, 4.2, 70, 3.5, 4.7]] },
+  'Filmjölk': { key: 'fi', fat: [0.5, 4.2, 0.1], pts: [[120, 0.5, 39, 3.5, 5], [130, 1.5, 48, 3.5, 5], [114, 2.8, 57, 3.3, 4.6], [2048, 4.1, 68, 3.5, 4.2]] },
+  'Yoghurt': { key: 'yo', fat: [0.5, 10, 0.5], pts: [[135, 0.5, 39, 3.6, 5], [124, 2.7, 56, 3.4, 4.5], [6113, 8.3, 109, 3.6, 5.2]] },
+  'Grädde': { key: 'gr', fat: [5, 40, 1], pts: [[1714, 12, 137, 3.1, 4.4], [1717, 15, 162, 3, 4.2], [1716, 27, 264, 2.6, 3.6], [1715, 40, 374, 2.1, 3]] },
+  'Crème fraiche': { key: 'cf', fat: [10, 34, 1], pts: [[7139, 11.9, 138, 2.9, 5.2], [1719, 34, 323, 2.3, 3.3]], other: ['Gräddfil 12 %'], name: 'Crème fraiche' },
+  'Kvarg': { key: 'kv', fat: [0.2, 10, 0.1], pts: [[3243, 0.2, 64, 10, 5.2], [75, 1, 75, 12.7, 3.6], [76, 10, 152, 12.7, 2.9]] },
+  'Keso': { key: 'ke', fat: [0.5, 4.5, 0.5], pts: [[70, 4.3, 100, 13.4, 1.9]] },
+  'Färskost': { key: 'fa', fat: [3, 30, 1], pts: [[109, 5.3, 116, 12.2, 4.7], [108, 16, 187, 7.8, 3.4], [107, 27.3, 276, 6.1, 2.4]] },
+  'Ost': { key: 'os', fat: [10, 38, 1], pts: [[77, 10, 226, 32.4, 1.5], [95, 17.7, 287, 30.4, 1.7], [96, 27.1, 358, 26.2, 3], [97, 31.2, 392, 25.2, 3.3], [80, 38.2, 420, 19.2, 1]], other: ['Mozzarella'], name: 'Hårdost' },
+  'Kokosmjölk': { key: 'ko', fat: [5, 24, 1], pts: [[1566, 7.1, 80, 0.6, 3], [1590, 24, 239, 2.3, 3.5]] },
+  'Havredryck': { key: 'ha', fat: [0.5, 3, 0.1], pts: [[700, 1.5, 48, 1, 7.1]] },
+  // Färs: protein linjärt mot fett per djurslag (anpassat till Livsmedelsverkets sju rå färser: nöt 10/15 %, gris 8/15/20 %,
+  // blandfärs 70/30 och 50/50 – alla inom 2 kcal och 0,1 g protein), energi = 9·fett + 4·protein. beef null = andel väljs.
+  'Nötfärs': { key: 'nf', fat: [3, 25, 1], beef: 100 },
+  'Fläskfärs': { key: 'ff', fat: [3, 25, 1], beef: 0 },
+  'Blandfärs': { key: 'bf', fat: [3, 25, 1], beef: null },
+};
+export const MINCE_BEEF = [10, 90];
+const r1 = (x) => Math.round(x * 10) / 10;
 export function minceN(beef, fat) {
   const b = beef / 100, p = b * (22.24 - 0.19 * fat) + (1 - b) * (19.33 - 0.167 * fat);
-  return [Math.round(9 * fat + 4 * p), Math.round(p * 10) / 10, 0, fat];
+  return [Math.round(9 * fat + 4 * p), r1(p), 0, fat];
 }
+// Näring per 100 g ur Livsmedelsverkets poster vid en fetthalt.
+export function curveN(pts, fat) {
+  const i = pts.findIndex((x) => x[1] >= fat);
+  if (i === 0 || i < 0) { const b = pts[i === 0 ? 0 : pts.length - 1]; return [Math.round(b[2] + (fat - b[1]) * 9), b[3], b[4], r1(fat)]; }
+  const a = pts[i - 1], b = pts[i], k = (fat - a[1]) / (b[1] - a[1]), iv = (j) => a[j] + (b[j] - a[j]) * k;
+  return [Math.round(iv(2)), r1(iv(3)), r1(iv(4)), r1(fat)];
+}
+const MIX_RE = /^b:mix-(\d{1,3})-(\d{1,2})$/, FAT_RE = /^b:fat-([a-z]{2})-(\d{1,2}(?:\.\d)?)$/;
+const fatTxt = (f) => String(f).replace('.', ',');
+const onStep = (sp, fat) => fat >= sp.fat[0] - 1e-9 && fat <= sp.fat[1] + 1e-9 && Math.abs(Math.round((fat - sp.fat[0]) / sp.fat[2]) * sp.fat[2] - (fat - sp.fat[0])) < 1e-6;
 const mixFood = (beef) => (beef === 100 ? 'Nötfärs' : beef === 0 ? 'Fläskfärs' : 'Blandfärs');
-const mixOk = (beef, fat) => fat >= MINCE_FAT[0] && fat <= MINCE_FAT[1] && (beef === 0 || beef === 100 || (beef >= MINCE_BEEF[0] && beef <= MINCE_BEEF[1]));
-// Variant för en vald blandning; ref b:mix-<andel nöt>-<fett>. Namnet blir t.ex. "Blandfärs, Nöt 35 / gris 65, fett 17 %".
-export function minceVariant(beef, fat) {
-  const mixed = beef > 0 && beef < 100;
-  return { label: mixed ? `Nöt ${beef} / gris ${100 - beef}, fett ${fat} %` : `Fett ${fat} %`, ref: `b:mix-${beef}-${fat}`, n: minceN(beef, fat), mix: { beef, fat } };
-}
-// Startläge för reglagen ur en variant: egen blandning, annars andel nöt ur namnet ("Nöt 70 / gris 30") och fetthalten avrundad.
-export function mixOf(foodName, v) {
-  if (v.mix) return { ...v.mix };
-  const beef = MINCE[foodName] ?? Number((/Nöt (\d+)/.exec(v.label) || [])[1] ?? 70);
-  const fat = Math.min(MINCE_FAT[1], Math.max(MINCE_FAT[0], Math.round(v.n[3])));
-  return { beef, fat };
-}
-export function mixFoodOf(ref) {
+// Fetthalten i en variants namn ("Mellan 1,5 %" → 1.5), eller null.
+const nominal = (label) => { const m = /(\d+(?:,\d+)?) %$/.exec(label || ''); return m ? Number(m[1].replace(',', '.')) : null; };
+// Kärnvaran som ett reglage-ref pekar på, eller null (okänt ref eller utanför skalan).
+export function slideFoodOf(ref) {
   const m = MIX_RE.exec(ref);
-  return m && mixOk(+m[1], +m[2]) ? mixFood(+m[1]) : null;
+  if (m) { const beef = +m[1], fat = +m[2]; return onStep(SLIDE['Nötfärs'], fat) && (beef === 0 || beef === 100 || (beef >= MINCE_BEEF[0] && beef <= MINCE_BEEF[1] && beef % 5 === 0)) ? mixFood(beef) : null; }
+  const f = FAT_RE.exec(ref), name = f && Object.keys(SLIDE).find((k) => SLIDE[k].key === f[1] && SLIDE[k].pts);
+  return name && onStep(SLIDE[name], +f[2]) ? name : null;
+}
+const refMix = (ref) => { const m = MIX_RE.exec(ref); if (m) return { beef: +m[1], fat: +m[2] }; const f = FAT_RE.exec(ref); return { fat: +f[2] }; };
+// Variant för ett reglageläge. Ligger fetthalten på en befintlig variant (t.ex. Mellan 1,5 %) används den, med Livsmedelsverkets
+// egna värden; annars ref b:fat-<vara>-<fett> (mejeri) eller b:mix-<nöt>-<fett> (färs) och framräknade värden.
+export function slideVariant(food, mix) {
+  const sp = SLIDE[food.name], vs = food.v.filter((v) => !v.mix && !(sp.other || []).includes(v.label));
+  const same = sp.beef !== null && vs.find((v) => nominal(v.label) === mix.fat);
+  if (same) return { ...same, mix: { ...mix } };
+  const base = vs[0] || food.v[0], units = { u: base.u, u2: base.u2, d: base.d };
+  if (!sp.pts) {
+    const beef = sp.beef ?? mix.beef, mixed = beef > 0 && beef < 100;
+    return { ...units, label: mixed ? `Nöt ${beef} / gris ${100 - beef}, fett ${mix.fat} %` : `Fett ${mix.fat} %`, ref: `b:mix-${beef}-${mix.fat}`, n: minceN(beef, mix.fat), mix: { beef, fat: mix.fat } };
+  }
+  return { ...units, label: `Fett ${fatTxt(mix.fat)} %`, ref: `b:fat-${sp.key}-${mix.fat}`, n: curveN(sp.pts, mix.fat), mix: { fat: mix.fat } };
+}
+// Startläge för reglagen ur en variant: egen blandning, annars fetthalten i namnet (eller värdet, avrundat till steget) och
+// andel nöt ur namnet ("Nöt 70 / gris 30"). null = varianten ligger inte på skalan (t.ex. Mozzarella).
+export function mixOf(foodName, v) {
+  const sp = SLIDE[foodName];
+  if (!sp || (sp.other || []).includes(v.label)) return null;
+  if (v.mix) return { ...v.mix };
+  const [lo, hi, st] = sp.fat, nm = sp.beef === null ? null : nominal(v.label);
+  const fat = Math.min(hi, Math.max(lo, r1(Math.round((nm ?? v.n[3]) / st) * st)));
+  return sp.pts ? { fat } : { beef: sp.beef ?? Number((/Nöt (\d+)/.exec(v.label) || [])[1] ?? 70), fat };
 }
 export function findRef(state, ref) {
-  const mx = MIX_RE.exec(ref);
-  if (mx) {
-    const beef = +mx[1], fat = +mx[2], f = mixOk(beef, fat) && index().core.find((x) => x.name === mixFood(beef));
-    return f ? { ...f, v: [minceVariant(beef, fat), ...f.v] } : null;
-  }
+  const sn = slideFoodOf(ref);
+  if (sn) { const f = index().core.find((x) => x.name === sn); return f ? { ...f, v: [slideVariant(f, refMix(ref)), ...f.v] } : null; }
   if (ref.startsWith('u:')) return ownFoods(state).find((f) => f.v[0].ref === ref) || null;
   const { core, products, more } = index();
   if (ref.startsWith('p:')) return products.find((f) => f.v.some((v) => v.ref === ref)) || null;

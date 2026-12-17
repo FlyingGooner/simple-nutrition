@@ -1,5 +1,5 @@
 // Unit tests for store.js (ES module). Run: tools\test.ps1 simple-nutrition
-import { genericName, defaults, validate, cleanText, postN, sumN, goalFor, setGoal, weekStats, exportText, importText, addDays, weekStart, isoWeek, mergeFdt, habitDay, setLevel, dropLevels, quickGroup, searchFoods, findRef, minceN, minceVariant, mixOf, mixFoodOf } from '../../store.js';
+import { genericName, defaults, validate, cleanText, postN, sumN, goalFor, setGoal, weekStats, exportText, importText, addDays, weekStart, isoWeek, mergeFdt, habitDay, setLevel, dropLevels, quickGroup, searchFoods, findRef, minceN, slideVariant, mixOf, slideFoodOf } from '../../store.js';
 const FDT = JSON.stringify({ app: 'follow-diet-tracker', format: 1, exported: '2026-11-09', data: { settings: { planText: 'Plan' }, days: { '2026-11-02': { breakfast: 'f', lunch: { o: 'c', r: 'craving', n: 'jobbet' }, 'extra-1': 'c' } }, weighIns: { '2026-11-02': 84.6, '2026-11-03': 999 }, workouts: { '2026-11-02': ['push,pull', { t: 'run', k: 5, s: 1500 }] } } });
 
 const post = (o) => ({ id: 'p1', m: 'm1', ref: 'l:151', name: 'Mjölk', g: 200, n: [39, 3.6, 4.8, 0.5], ...o });
@@ -225,24 +225,29 @@ T.test('sökning tål stavfel och visar senast använda först', () => {
   const h2 = searchFoods(st, 'mjölk').hits;
   T.ok(h2.indexOf(h2.find((f) => f.name === last.name)) <= h.indexOf(last), 'nyligen loggad flyttas fram');
 });
-T.test('färs med reglage: modellen följer Livsmedelsverkets rå färser (±2 kcal, ±0,1 g protein)', () => {
-  for (const [beef, fat, k, p] of [[100, 11.3, 182, 20.1], [100, 15, 211, 19.4], [0, 8, 144, 18], [0, 15.1, 202, 16.8], [0, 20, 242, 16], [70, 14.1, 201, 18.8], [50, 15.8, 213, 18]]) {
-    const n = minceN(beef, fat);
-    T.ok(Math.abs(n[0] - k) <= 2 && Math.abs(n[1] - p) <= 0.1, `${beef}/${fat}: ${n}`);
-  }
-});
-T.test('färs med reglage: ref b:mix-<nöt>-<fett>, findRef och namn', () => {
-  T.eq(minceVariant(35, 17).ref, 'b:mix-35-17');
-  T.eq(minceVariant(35, 17).label, 'Nöt 35 / gris 65, fett 17 %');
-  T.eq(minceVariant(100, 12).label, 'Fett 12 %');
-  T.eq(mixFoodOf('b:mix-35-17'), 'Blandfärs'); T.eq(mixFoodOf('b:mix-100-5'), 'Nötfärs'); T.eq(mixFoodOf('b:mix-0-20'), 'Fläskfärs');
-  T.eq(mixFoodOf('b:mix-35-40'), null); T.eq(mixFoodOf('b:mix-3-10'), null); T.eq(mixFoodOf('l:151'), null);
-  const f = findRef(defaults(), 'b:mix-35-17');
+T.test('reglage: ref b:mix-<nöt>-<fett> och b:fat-<vara>-<fett>, findRef, namn och snäpp till befintlig variant', () => {
+  const st = defaults(), F = (n) => searchFoods(st, n).hits.find((f) => f.name === n);
+  const bl = F('Blandfärs'), nf = F('Nötfärs'), mj = F('Mjölk'), ost = F('Ost');
+  T.eq(slideVariant(bl, { beef: 35, fat: 17 }).ref, 'b:mix-35-17');
+  T.eq(slideVariant(bl, { beef: 35, fat: 17 }).label, 'Nöt 35 / gris 65, fett 17 %');
+  T.eq(slideVariant(nf, { beef: 100, fat: 13 }).label, 'Fett 13 %');
+  T.eq(slideVariant(nf, { beef: 100, fat: 12 }).label, 'Normal 12 %', 'befintlig variant vid samma fetthalt');
+  T.eq(slideVariant(mj, { fat: 1.5 }).ref, 'l:150', 'Mellan 1,5 % = Livsmedelsverkets post');
+  const m2 = slideVariant(mj, { fat: 2 });
+  T.eq([m2.ref, m2.label, m2.u, m2.d], ['b:fat-mj-2', 'Fett 2 %', ['dl', 103], 1.03]);
+  T.eq(m2.n, [51, 3.6, 4.7, 2], 'mellan 1,5 och 3 %');
+  T.eq(slideFoodOf('b:mix-35-17'), 'Blandfärs'); T.eq(slideFoodOf('b:mix-100-5'), 'Nötfärs'); T.eq(slideFoodOf('b:mix-0-20'), 'Fläskfärs');
+  T.eq(slideFoodOf('b:fat-mj-2'), 'Mjölk'); T.eq(slideFoodOf('b:fat-os-20'), 'Ost');
+  for (const r of ['b:mix-35-40', 'b:mix-3-10', 'b:mix-33-10', 'b:fat-mj-9', 'b:fat-mj-1.25', 'b:fat-zz-2', 'b:fat-nf-10', 'l:151']) T.eq(slideFoodOf(r), null, r);
+  const f = findRef(st, 'b:mix-35-17');
   T.eq(f.name, 'Blandfärs'); T.eq(f.v[0].mix, { beef: 35, fat: 17 });
-  T.eq(findRef(defaults(), 'b:mix-35-99'), null);
-  const bl = findRef(defaults(), 'l:2499');
+  T.eq(findRef(st, 'b:fat-gr-20').v[0].label, 'Fett 20 %');
+  T.eq(findRef(st, 'b:mix-35-99'), null);
   T.eq(mixOf('Blandfärs', bl.v.find((v) => v.ref === 'l:2499')), { beef: 50, fat: 16 });
   T.eq(mixOf('Nötfärs', { label: 'Mager 5 %', n: [136, 22.5, 0, 5] }), { beef: 100, fat: 5 });
-  const d = defaults(); d.log['2026-12-17'] = [{ id: 'p1', m: d.meals[0].id, ref: 'b:mix-35-17', name: 'Blandfärs, Nöt 35 / gris 65, fett 17 %', g: 500, n: minceN(35, 17) }];
-  T.eq(validate(d).log['2026-12-17'].length, 1, 'posten klarar validate');
+  T.eq(mixOf('Yoghurt', { label: 'Standard 3 %', n: [56, 3.4, 4.5, 2.7] }), { fat: 3 });
+  T.eq(mixOf('Ost', ost.v.find((v) => v.label === 'Mozzarella')), null, 'mozzarella ligger inte på skalan');
+  const d = defaults(); d.log['2026-12-17'] = [{ id: 'p1', m: d.meals[0].id, ref: 'b:mix-35-17', name: 'Blandfärs, Nöt 35 / gris 65, fett 17 %', g: 500, n: minceN(35, 17) },
+    { id: 'p2', m: d.meals[0].id, ref: 'b:fat-mj-2', name: 'Mjölk, Fett 2 %', g: 206, n: [51, 3.6, 4.7, 2], u: ['dl', 2] }];
+  T.eq(validate(d).log['2026-12-17'].length, 2, 'posterna klarar validate');
 });

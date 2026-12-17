@@ -1,11 +1,11 @@
 // Simple nutrition – no external calls, localStorage only. See CLAUDE.md. Views in views/*.js, shared state in ui.js.
 import { load, save, validate, validDate, currentWeight, weightPlan, addDays, weekStart, setGoal, findRef, cleanText, uid, dishTotal } from './store.js';
 import { numFmt, today, S, setOpen, kcal, dateTitle, parseNum, wType, isCardio, parseDur, fmtNum, amountText, layoutOf, LAYOUT_VIEWS } from './ui.js';
-import { lastPost, pastOutcome, QUICK_ADD, setLevel, dropLevels, quickGroup, EST_MAX, MINCE, mixOf, mixFoodOf } from './store.js';
+import { lastPost, pastOutcome, QUICK_ADD, setLevel, dropLevels, quickGroup, EST_MAX, SLIDE, mixOf, slideFoodOf } from './store.js';
 import { mealName, wIn, wOut, wUnit, shortDate, dIn, dUnit, setUnits, setTrack } from './ui.js';
 import { topLayer, layerDepth, closeTop, dishDirty, defaultQuickG, syncDialogs } from './nav.js';
 import { viewToday, dayPosts, dayText, openWeightDialog } from './views/today.js';
-import { resultsList, pickGrams, pickSum, unitsOf, isBulk, bulkDefault, EST_GROUP, pickV, mixText } from './views/add.js';
+import { resultsList, pickGrams, pickSum, unitsOf, isBulk, bulkDefault, EST_GROUP, pickV, mixText, beefText, fatText } from './views/add.js';
 import { viewWeek } from './views/week.js';
 import { viewTrend } from './views/trend.js';
 import { viewHistory } from './views/history.js';
@@ -221,13 +221,13 @@ function openPick(food, hit = null) {   // hit: variant index the search word ma
   const v0 = hit ?? 0, u0 = unitsOf(food.v[v0])[0][0];
   S.add.pick = { food, vi: v0, unit: u0, amount: bulkDefault(u0), last: null };
   // F1: förifyll med senast loggade mängd för samma vara (någon av dess varianter).
-  // Färs (2026-12-17): reglage i stället för varianter; senast loggade blandning (b:mix-…) eller vald variant ger startläget.
-  const mince = food.name in MINCE && !food.product && !food.own && !food.more;
-  const refs = food.v.map((v) => v.ref), lp = lastPost(S.state, (r) => (hit == null ? refs.includes(r) || (mince && mixFoodOf(r) === food.name) : r === refs[hit]));
-  if (mince) S.add.pick.mix = mixOf(food.name, food.v[v0]);
+  // Reglage (2026-12-17, färs och mejeri): senast loggade läge (b:mix-…, b:fat-… eller variant) eller vald variant ger startläget.
+  const slide = SLIDE[food.name] && !food.product && !food.own && !food.more;
+  const refs = food.v.map((v) => v.ref), lp = lastPost(S.state, (r) => (hit == null ? refs.includes(r) || (slide && slideFoodOf(r) === food.name) : r === refs[hit]));
+  if (slide) S.add.pick.mix = mixOf(food.name, food.v[v0]);
   if (lp && lp.g > 0) {
     const vi = Math.max(0, refs.indexOf(lp.ref)), us = unitsOf(food.v[vi]), byUnit = lp.u && us.find((x) => x[0] === lp.u[0]);
-    if (mince) S.add.pick.mix = mixOf(food.name, refs.includes(lp.ref) ? food.v[vi] : findRef(S.state, lp.ref).v[0]);
+    if (slide) { S.add.pick.mix = mixOf(food.name, refs.includes(lp.ref) ? food.v[vi] : findRef(S.state, lp.ref).v[0]); if (!S.add.pick.mix) S.add.pick.vi = vi; }
     const bulk = us[us.length - 1];   // g, or ml for liquids
     Object.assign(S.add.pick, { vi, unit: byUnit ? byUnit[0] : bulk[0], amount: amt(byUnit ? lp.u[1] : bulk[1] === 1 ? Math.round(lp.g) : Math.round(lp.g / bulk[1] * 10) / 10), last: amountText(lp) });
   }
@@ -441,7 +441,9 @@ app.addEventListener('click', (ev) => {
     case 'addtab': S.add.tab = S.lastTab = val; S.add.q = ''; S.add.pick = S.add.dpick = S.add.est = null; render(); document.getElementById('add-q')?.focus(); return;
     case 'showall': S.add.all = true; redrawResults(); return;
     case 'pick': { const f = findRef(S.state, t.dataset.ref); if (!f) return; const vi = Number(t.dataset.vi); openPick(f, t.dataset.vi && vi >= 0 && vi < f.v.length ? vi : null); render(); return; }   // F1: inget tangentbord
-    case 'variant': { const p = S.add.pick; p.vi = Number(val); const us = unitsOf(p.food.v[p.vi]);
+    case 'slidemode': { const p = S.add.pick, v = p.food.v.find((x) => mixOf(p.food.name, x)); if (v) p.mix = mixOf(p.food.name, v);
+      const us = unitsOf(pickV(p)); if (!us.some((x) => x[0] === p.unit)) { p.unit = us[0][0]; p.amount = bulkDefault(p.unit); } break; }
+    case 'variant': { const p = S.add.pick; p.vi = Number(val); p.mix = null; const us = unitsOf(p.food.v[p.vi]);
       if (!us.some((x) => x[0] === p.unit)) { p.unit = us[0][0]; p.amount = isBulk(p.unit) ? '100' : '1'; } break; }
     case 'unit': {   // Steg B: byte av enhet räknar om talet
       const p = S.add.pick, x = unitsOf(pickV(p)).find((u) => u[0] === val);
@@ -777,7 +779,7 @@ app.addEventListener('input', (ev) => {
   if ((t.dataset.act === 'mixbeef' || t.dataset.act === 'mixfat') && S.add?.pick?.mix) {   // färsreglagen: bara texterna, inte hela vyn
     const m = S.add.pick.mix; m[t.dataset.act === 'mixbeef' ? 'beef' : 'fat'] = Number(t.value);
     const set = (id, s) => { const o = document.getElementById(id); if (o) o.textContent = s; };
-    set('mix-beef-t', `Nöt ${m.beef} % · gris ${100 - m.beef} %`); set('mix-fat-t', `Fetthalt ${m.fat} %`);
+    set('mix-beef-t', beefText(m)); set('mix-fat-t', fatText(m));
     set('mix-n', mixText(pickV(S.add.pick).n)); set('pick-sum', pickSumText());
   }
 });

@@ -48,14 +48,17 @@ T.test('tom måltid är en rad som öppnar Lägg till mat', () => {   // 2026-12
   const d = q('.meal-food');
   T.ok(d && d.matches('button[data-act="addopen"]'), 'knappen Lägg till mat');
 });
-T.test('sök vara, välj variant och mått, kcal räknas och sparas', () => {
+T.test('sök vara, fetthalt med reglage och mått, kcal räknas och sparas', () => {
   q('[data-act="addopen"][data-id="m1"]').click();
   foods();
   type(q('#add-q'), 'mjölk');
   T.ok(q('#add-results [data-act="pick"]'), 'träff');
   T.eq(q('#add-results .food-row .post-name').firstChild.textContent, 'Mjölk');
   q('#add-results [data-act="pick"]').click();
-  q('[data-act="variant"][data-val="0"]').click();
+  T.eq(q('#mix-fat-t').textContent, 'Fetthalt 0,5 %', 'reglaget startar på senast loggade (Lätt 0,5 % i testdatan)');   // 2026-12-17: reglage i stället för chips
+  type(q('[data-act="mixfat"]'), '1.5');
+  T.eq(q('#mix-fat-t').textContent, 'Fetthalt 1,5 %');
+  T.ok(!q('[data-act="variant"]'), 'inga variantchips för mjölk');
   T.eq(q('[data-act="unit"].on').textContent, 'dl');
   type(q('#amount'), '2');
   T.ok(/^2 dl \(206 g\) · 97 kcal$/.test(q('#pick-sum').textContent), q('#pick-sum').textContent);
