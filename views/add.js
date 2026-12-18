@@ -1,6 +1,6 @@
 // View: Lägg till – shown in place of Idag (or of the dish editor when adding an ingredient: S.add.target === 'dish').
 // Tabs Senaste, Varor, Rätter. Search results are redrawn into #add-results on input, so the search field keeps focus.
-import { searchFoods, recent, findRef, postN, QUICK_ADD, OUTCOMES, SLIDE, MINCE_BEEF, slideVariant } from '../store.js';
+import { searchFoods, recent, findRef, postN, QUICK_ADD, OUTCOMES, SLIDE, MINCE_BEEF, slideVariant, mixOf } from '../store.js';
 import { S, el, kcal, fmtNum, amountText, mealName, parseNum, imperial, OZ, FLOZ, CUP } from '../ui.js';
 import { dishResults, dishPickCard } from './dishes.js';
 
@@ -30,6 +30,13 @@ export const bulkDefault = (unit) => (unit === 'g' || unit === 'ml' ? '100' : un
 export const pickV = (pick) => (pick.mix ? slideVariant(pick.food, pick.mix) : pick.food.v[pick.vi]);
 // Texterna vid reglagen (uppdateras också medan man drar, app.js).
 export const mixText = (n) => `Per 100 g: ${kcal(n[0])} kcal · ${fmtNum(n[1], 1)} g protein · ${fmtNum(n[2], 1)} g kolh. · ${fmtNum(n[3], 1)} g fett`;
+// Raden under snabbvalen: exemplen för det valda (t.ex. "T.ex. Bregott, bordsmargarin"), eller det exakta valet när inget snabbval passar.
+export function mixEx(p) {
+  if (!p.mix) return p.food.v[p.vi]?.ex ? `T.ex. ${p.food.v[p.vi].ex}` : '';
+  const hit = p.food.v.find((v) => !v.mix && (mixOf(p.food.name, v) || {}).fat === p.mix.fat && sameMix(mixOf(p.food.name, v), p.mix));
+  return hit ? (hit.ex ? `T.ex. ${hit.ex}` : '') : `Exakt: ${pickV(p).label}`;
+}
+export const sameMix = (a, b) => a.fat === b.fat && (a.beef ?? null) === (b.beef ?? null);
 export const beefText = (m) => `Nöt ${m.beef} % · gris ${100 - m.beef} %`;
 export const fatText = (m) => `Fetthalt ${String(m.fat).replace('.', ',')} %`;
 // Grams for the current pick, or NaN.
@@ -97,15 +104,23 @@ export function resultsList() {
   ];
 }
 
-// Reglage (2026-12-17): fetthalt (färs och mejeri) och andel nöt (bara Blandfärs). Varianter som inte ligger på skalan
-// (Mozzarella, Gräddfil) blir chips bredvid reglaget. Texterna uppdateras medan man drar (app.js, input).
+// Snabbval och reglage (2026-12-18): varornas varianter är snabbval (efter fetthalt; utanför skalan, t.ex. Mozzarella, sist).
+// "Ange exakt fetthalt" fäller ut reglaget (fetthalt, för Blandfärs också andel nöt) – appen ska vara enkel, reglaget är för
+// den som vill välja exakt. Ett snabbval ställer reglaget och lyser när reglaget står på det. Texterna, knapparna och
+// exempelraden uppdateras medan man drar (app.js, input).
 function mixSliders(p) {
   const f = p.food, sp = SLIDE[f.name], m = p.mix;
-  const other = (sp.other || []).map((l) => f.v.findIndex((v) => v.label === l)).filter((i) => i >= 0);
-  const chip = (on, act, val, text) => el('button', { class: 'chip' + (on ? ' on' : ''), 'data-act': act, 'data-val': val, 'aria-pressed': String(on), text });
+  const list = f.v.map((v, i) => ({ v, i, mx: v.mix ? null : mixOf(f.name, v) })).filter((x) => !x.v.mix);
+  const on = list.filter((x) => x.mx).sort((a, b) => a.mx.fat - b.mx.fat), off = list.filter((x) => !x.mx);
+  const chip = (x) => { const lit = x.mx ? !!m && sameMix(x.mx, m) : !m && p.vi === x.i;
+    return el('button', { class: 'chip' + (lit ? ' on' : ''), 'data-act': 'variant', 'data-val': x.i, 'aria-pressed': String(lit), text: x.v.label,
+      ...(x.mx ? { 'data-fat': x.mx.fat, 'data-beef': x.mx.beef ?? '' } : {}) }); };
   return [
-    other.length ? el('div', { class: 'chips', role: 'group', 'aria-label': 'Variant' }, chip(!!m, 'slidemode', '', sp.name), other.map((i) => chip(!m && p.vi === i, 'variant', i, f.v[i].label))) : null,
-    m ? el('div', { class: 'mix' },
+    list.length > 1 ? el('div', { class: 'chips', role: 'group', 'aria-label': 'Snabbval' }, [...on, ...off].map(chip)) : null,
+    el('p', { class: 'muted small mix-ex', id: 'mix-ex', text: mixEx(p) }),
+    m ? el('button', { class: 'link small-link', 'data-act': 'mixopen', 'aria-expanded': String(!!p.exact),
+      text: `${sp.beef === null ? 'Ange exakt blandning' : 'Ange exakt fetthalt'} ${p.exact ? '▴' : '▾'}` }) : null,
+    m && p.exact ? el('div', { class: 'mix' },
       sp.beef === null ? el('label', { class: 'range' }, el('span', { id: 'mix-beef-t', text: beefText(m) }),
         el('input', { type: 'range', min: MINCE_BEEF[0], max: MINCE_BEEF[1], step: 5, value: m.beef, 'data-act': 'mixbeef', 'aria-label': 'Andel nöt' })) : null,
       el('label', { class: 'range' }, el('span', { id: 'mix-fat-t', text: fatText(m) }),
@@ -119,7 +134,7 @@ function pickCard() {
   const forDish = S.add.target === 'dish';
   return el('section', { class: 'card pick' },
     el('h2', { text: f.name }),
-    SLIDE[f.name] && !f.product && !f.own && !f.more ? mixSliders(p) : f.v.length > 1 ? el('div', { class: 'chips', role: 'group', 'aria-label': 'Variant' }, f.v.map((x, i) =>
+    p.slide ? mixSliders(p) : f.v.length > 1 ? el('div', { class: 'chips', role: 'group', 'aria-label': 'Variant' }, f.v.map((x, i) =>
       el('button', { class: 'chip' + (i === p.vi ? ' on' : ''), 'data-act': 'variant', 'data-val': i, 'aria-pressed': i === p.vi ? 'true' : 'false', text: x.label }))) : null,
     el('div', { class: 'pick-row' },
       el('input', { type: 'text', inputmode: 'decimal', id: 'amount', value: p.amount, 'aria-label': 'Mängd', autocomplete: 'off' }),

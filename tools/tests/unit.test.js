@@ -168,13 +168,14 @@ T.test('plan: högst 300 tecken även vid import', () => {
 // @node-preload ../../data/foods.js
 if (typeof document !== 'undefined') await new Promise((ok, fel) => { const s = document.createElement('script'); s.src = new URL('../../data/foods.js', import.meta.url).href; s.onload = ok; s.onerror = fel; document.head.appendChild(s); });
 const ST = () => ({ ...defaults(), foods: [], aliases: {} });
-T.test('nya namn: smör, skinka, torsk, vegofärs och kaffe ger en post med nytt namn, dolda varianter syns inte', () => {
+T.test('nya namn: smör, skinka, torsk, vegofärs och kaffe ger en post med nytt namn, dolda varianter syns inte (smör har snabbval sedan 2026-12-18)', () => {
   const core = (q) => searchFoods(ST(), q).hits.filter((f) => !f.product);
   for (const [q, name] of [['smör', 'Smör'], ['skinka', 'Skinka'], ['torsk', 'Torsk'], ['vegofärs', 'Vegofärs'], ['kaffe', 'Kaffe']]) {
     const h = core(q); T.eq(h[0] && h[0].name, name, q);
   }
   const smor = core('smör')[0];
-  T.eq(smor.v.length, 1); T.eq(smor.v[0].u, ['smörgås', 10]);
+  T.eq(smor.hit, undefined, '"smör" väljer inte varianten Smör 80 %');
+  T.eq(smor.v.map((v) => v.label), ['Normal 75 %', 'Lätt 40 %', 'Mellan 60 %', 'Hushåll 80 %', 'Smör 80 %'], 'snabbval för matfett (2026-12-18)'); T.eq(smor.v[0].u, ['smörgås', 10]);
   T.eq(core('skinka')[0].v.map((v) => v.label), ['Skinka']);
   T.eq(core('torsk')[0].v.map((v) => v.label), ['Torsk']);
   T.eq(core('kaffe')[0].v.map((v) => v.label), ['Bryggkaffe']);

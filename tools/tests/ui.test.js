@@ -55,10 +55,16 @@ T.test('sök vara, fetthalt med reglage och mått, kcal räknas och sparas', () 
   T.ok(q('#add-results [data-act="pick"]'), 'träff');
   T.eq(q('#add-results .food-row .post-name').firstChild.textContent, 'Mjölk');
   q('#add-results [data-act="pick"]').click();
-  T.eq(q('#mix-fat-t').textContent, 'Fetthalt 0,5 %', 'reglaget startar på senast loggade (Lätt 0,5 % i testdatan)');   // 2026-12-17: reglage i stället för chips
-  type(q('[data-act="mixfat"]'), '1.5');
-  T.eq(q('#mix-fat-t').textContent, 'Fetthalt 1,5 %');
-  T.ok(!q('[data-act="variant"]'), 'inga variantchips för mjölk');
+  // 2026-12-18: snabbval (varianterna) och ett utfällbart reglage för exakt fetthalt
+  T.eq([...app.querySelectorAll('.pick [data-act="variant"]')].map((c) => c.textContent), ['Lätt 0,5 %', 'Mellan 1,5 %', 'Standard 3 %'], 'snabbval efter fetthalt');
+  T.eq(q('.pick [data-act="variant"].on').textContent, 'Lätt 0,5 %', 'senast loggade (testdatan) är vald');
+  T.ok(!q('[data-act="mixfat"]'), 'reglaget är infällt');
+  q('[data-act="mixopen"]').click();
+  type(q('[data-act="mixfat"]'), '2');
+  T.eq([q('#mix-fat-t').textContent, q('#mix-ex').textContent], ['Fetthalt 2 %', 'Exakt: Fett 2 %']);
+  T.ok(!q('.pick [data-act="variant"].on'), 'inget snabbval lyser på 2 %');
+  q('.pick [data-act="variant"][data-val="0"]').click();
+  T.eq([q('#mix-fat-t').textContent, q('.pick [data-act="variant"].on').textContent], ['Fetthalt 1,5 %', 'Mellan 1,5 %'], 'snabbvalet ställer reglaget');
   T.eq(q('[data-act="unit"].on').textContent, 'dl');
   type(q('#amount'), '2');
   T.ok(/^2 dl \(206 g\) · 97 kcal$/.test(q('#pick-sum').textContent), q('#pick-sum').textContent);

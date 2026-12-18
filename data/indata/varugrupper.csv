@@ -25,9 +25,10 @@ Ost;;Lätt 17 %;lättost;Ost hårdost fett 17%
 Ost;;Fet 31 %;prästost, västerbottensost;Ost hårdost fett 31%
 Ost;;Mozzarella;;~^Ost mozzarella
 Smör;smör,smörgåsfett,margarin,bordsmargarin,matfett,lättmargarin;Normal 75 %;Bregott, bordsmargarin;Matfettsblandning fett 75% berikad
-Smör;;Lätt 40 %;Bregott mindre, lättmargarin;Matfettsblandning fett 40% berikad typ Bregott mindre;1
-Smör;;Mellan 60 %;;Matfettsblandning fett 60% berikad;1
-Smör;;Smör 80 %;;Smör fett 80%;1
+Smör;;Lätt 40 %;Bregott mindre, lättmargarin;Matfettsblandning fett 40% berikad typ Bregott mindre
+Smör;;Mellan 60 %;Flora, bordsmargarin;Matfettsblandning fett 60% berikad
+Smör;;Hushåll 80 %;Melba, margarin till matlagning;Hushållsmargarin fett 80% berikad typ Melba
+Smör;;Smör 80 %;smör, extrasaltat smör;Smör fett 80%
 Ägg;ägg;Rått/kokt;;Ägg rått
 Ägg;;Stekt;;Ägg stekt
 Nötfärs;nötfärs,köttfärs,färs;Normal 12 %;;=12|Nöt färs rå fett 10%|Nöt färs rå fett 15%

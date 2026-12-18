@@ -410,7 +410,7 @@ function index() {
   if (INDEX) return INDEX;
   const core = (typeof FOODS_CORE !== 'undefined' ? FOODS_CORE : []).map((f) => ({
     name: f.name, words: [f.name.toLowerCase(), ...(f.q || []), ...enWords([f.name, ...f.v.map((v) => v.l)])],
-    v: f.v.filter((v) => !v.hide).map((v) => ({ label: v.l, ref: refOf(v.id), n: v.n, u: v.u, u2: v.u2, d: v.d })),
+    v: f.v.filter((v) => !v.hide).map((v) => ({ label: v.l, ex: v.ex, ref: refOf(v.id), n: v.n, u: v.u, u2: v.u2, d: v.d })),
     // Dolda varianter (hide:1): inte i sökning eller chips, men findRef hittar dem för gamla loggar och backuper.
     hv: f.v.filter((v) => v.hide).map((v) => ({ label: v.l, ref: refOf(v.id), n: v.n, u: v.u, u2: v.u2, d: v.d })),
   }));
@@ -474,27 +474,32 @@ export function searchFoods(state, text, all = false, max = 30) {
   if (alias) { const i = first.indexOf(alias); if (i >= 0) first.splice(i, 1); first.unshift(alias); }
   const rest = rank(more);
   // Steg B: rubrik efter träff – sökordet träffar en variants namn i en samlingspost → kopia med hit = variantens index.
-  const tag = (f) => { if (f.product || f.own || f.v.length < 2) return f; const i = q.length < 3 || GENERIC.test(q) ? -1 : f.v.findIndex((v) => v.label.toLowerCase().startsWith(q)); return i >= 0 ? { ...f, hit: i } : f; };
+  // Inte när sökordet är varans eget namn (2026-12-18: "smör" ger Smör med förval Normal 75 %, inte varianten Smör 80 %).
+  const tag = (f) => { if (f.product || f.own || f.v.length < 2) return f; const i = q.length < 3 || GENERIC.test(q) || q === f.name.toLowerCase() ? -1 : f.v.findIndex((v) => v.label.toLowerCase().startsWith(q)); return i >= 0 ? { ...f, hit: i } : f; };
   for (let i = 0; i < first.length; i++) first[i] = tag(first[i]);
   if (all || !first.length) return { hits: [...first, ...rest].slice(0, max), more: 0 };
   return { hits: first.slice(0, max), more: rest.length };
 }
-// Reglage (2026-12-17) i stället för fasta varianter: fetthalt för färs och mejeri, och andel nöt för blandfärs.
-// fat = [min, max, steg] som i butiken. pts = Livsmedelsverkets poster [id, fett, kcal, protein, kolh] (test jämför med
-// livsmedelsverket.json); mellan två poster linjärt efter fetthalt, utanför dem fettjustering (9 kcal/g, övrigt lika).
-// other = varianter som inte ligger på skalan (egna chips bredvid reglaget, som heter name).
+// Reglage (2026-12-17) i stället för fasta varianter: fetthalt för färs, mejeri och matfett, och andel nöt för blandfärs.
+// fat = [min, max, steg] som i butiken; reglaget visar fetthalten på förpackningen. pts = Livsmedelsverkets poster
+// [id, fetthalt på förpackningen, kcal, protein, kolh, uppmätt fett] (test jämför med livsmedelsverket.json och postens namn);
+// mellan två poster linjärt, utanför dem fettjustering (9 kcal/g, övrigt lika). other = varianter som inte ligger på skalan
+// (Mozzarella, Gräddfil, riktigt smör). Varornas varianter blir snabbval ovanför reglaget (2026-12-18).
 export const SLIDE = {
-  'Mjölk': { key: 'mj', fat: [0.1, 4.2, 0.1], pts: [[5727, 0, 35, 3.6, 4.8], [151, 0.5, 39, 3.6, 4.8], [150, 1.5, 47, 3.6, 4.7], [123, 3, 60, 3.6, 4.6], [127, 4.2, 70, 3.5, 4.7]] },
-  'Filmjölk': { key: 'fi', fat: [0.5, 4.2, 0.1], pts: [[120, 0.5, 39, 3.5, 5], [130, 1.5, 48, 3.5, 5], [114, 2.8, 57, 3.3, 4.6], [2048, 4.1, 68, 3.5, 4.2]] },
-  'Yoghurt': { key: 'yo', fat: [0.5, 10, 0.5], pts: [[135, 0.5, 39, 3.6, 5], [124, 2.7, 56, 3.4, 4.5], [6113, 8.3, 109, 3.6, 5.2]] },
-  'Grädde': { key: 'gr', fat: [5, 40, 1], pts: [[1714, 12, 137, 3.1, 4.4], [1717, 15, 162, 3, 4.2], [1716, 27, 264, 2.6, 3.6], [1715, 40, 374, 2.1, 3]] },
-  'Crème fraiche': { key: 'cf', fat: [10, 34, 1], pts: [[7139, 11.9, 138, 2.9, 5.2], [1719, 34, 323, 2.3, 3.3]], other: ['Gräddfil 12 %'], name: 'Crème fraiche' },
-  'Kvarg': { key: 'kv', fat: [0.2, 10, 0.1], pts: [[3243, 0.2, 64, 10, 5.2], [75, 1, 75, 12.7, 3.6], [76, 10, 152, 12.7, 2.9]] },
-  'Keso': { key: 'ke', fat: [0.5, 4.5, 0.5], pts: [[70, 4.3, 100, 13.4, 1.9]] },
-  'Färskost': { key: 'fa', fat: [3, 30, 1], pts: [[109, 5.3, 116, 12.2, 4.7], [108, 16, 187, 7.8, 3.4], [107, 27.3, 276, 6.1, 2.4]] },
-  'Ost': { key: 'os', fat: [10, 38, 1], pts: [[77, 10, 226, 32.4, 1.5], [95, 17.7, 287, 30.4, 1.7], [96, 27.1, 358, 26.2, 3], [97, 31.2, 392, 25.2, 3.3], [80, 38.2, 420, 19.2, 1]], other: ['Mozzarella'], name: 'Hårdost' },
-  'Kokosmjölk': { key: 'ko', fat: [5, 24, 1], pts: [[1566, 7.1, 80, 0.6, 3], [1590, 24, 239, 2.3, 3.5]] },
-  'Havredryck': { key: 'ha', fat: [0.5, 3, 0.1], pts: [[700, 1.5, 48, 1, 7.1]] },
+  'Mjölk': { key: 'mj', fat: [0.1, 4.2, 0.1], pts: [[5727, 0.1, 35, 3.6, 4.8, 0], [151, 0.5, 39, 3.6, 4.8, 0.5], [150, 1.5, 47, 3.6, 4.7, 1.5], [123, 3, 60, 3.6, 4.6, 3], [127, 4.2, 70, 3.5, 4.7, 4.2]] },
+  'Filmjölk': { key: 'fi', fat: [0.5, 4.2, 0.1], pts: [[120, 0.5, 39, 3.5, 5, 0.5], [130, 1.5, 48, 3.5, 5, 1.5], [114, 3, 57, 3.3, 4.6, 2.8], [2048, 4.2, 68, 3.5, 4.2, 4.1]] },
+  'Yoghurt': { key: 'yo', fat: [0.5, 10, 0.5], pts: [[135, 0.5, 39, 3.6, 5, 0.5], [124, 3, 56, 3.4, 4.5, 2.7], [6113, 10, 109, 3.6, 5.2, 8.3]] },
+  'Grädde': { key: 'gr', fat: [5, 40, 1], pts: [[1714, 12, 137, 3.1, 4.4, 12], [1717, 15, 162, 3, 4.2, 15], [1716, 27, 264, 2.6, 3.6, 27], [1715, 40, 374, 2.1, 3, 40]] },
+  'Crème fraiche': { key: 'cf', fat: [10, 34, 1], pts: [[7139, 13, 138, 2.9, 5.2, 11.9], [1719, 34, 323, 2.3, 3.3, 34]], other: ['Gräddfil 12 %'] },
+  'Kvarg': { key: 'kv', fat: [0.2, 10, 0.1], pts: [[3243, 0.2, 64, 10, 5.2, 0.2], [75, 1, 75, 12.7, 3.6, 1], [76, 10, 152, 12.7, 2.9, 10]] },
+  'Keso': { key: 'ke', fat: [0.5, 4.5, 0.5], pts: [[70, 4, 100, 13.4, 1.9, 4.3]] },
+  'Färskost': { key: 'fa', fat: [3, 30, 1], pts: [[109, 5, 116, 12.2, 4.7, 5.3], [108, 15, 187, 7.8, 3.4, 16], [107, 27, 276, 6.1, 2.4, 27.3]] },
+  'Ost': { key: 'os', fat: [10, 38, 1], pts: [[77, 10, 226, 32.4, 1.5, 10], [95, 17, 287, 30.4, 1.7, 17.7], [96, 28, 358, 26.2, 3, 27.1], [97, 31, 392, 25.2, 3.3, 31.2], [80, 38, 420, 19.2, 1, 38.2]], other: ['Mozzarella'] },
+  'Kokosmjölk': { key: 'ko', fat: [5, 24, 1], pts: [[1566, 6, 80, 0.6, 3, 7.1], [1590, 24, 239, 2.3, 3.5, 24]] },
+  'Havredryck': { key: 'ha', fat: [0.5, 3, 0.1], pts: [[700, 1.5, 48, 1, 7.1, 1.5]] },
+  // Matfett (2026-12-18): margarin och matfettsblandningar på skalan; riktigt smör (766 kcal hos Livsmedelsverket) är en egen knapp.
+  'Smör': { key: 'sm', fat: [30, 80, 1], pts: [[2472, 30, 295, 0, 0, 33.4], [4663, 40, 386, 0, 1.8, 42.8], [6, 60, 512, 0, 0.5, 57.7], [2190, 75, 670, 0, 0, 75.8], [12, 80, 710, 0.1, 0.4, 80]], other: ['Smör 80 %'] },
+  'Majonnäs': { key: 'ma', fat: [25, 80, 1], pts: [[53, 30, 323, 1.5, 10.7, 30.9], [50, 80, 666, 1.3, 5, 72.4]] },
   // Färs: protein linjärt mot fett per djurslag (anpassat till Livsmedelsverkets sju rå färser: nöt 10/15 %, gris 8/15/20 %,
   // blandfärs 70/30 och 50/50 – alla inom 2 kcal och 0,1 g protein), energi = 9·fett + 4·protein. beef null = andel väljs.
   'Nötfärs': { key: 'nf', fat: [3, 25, 1], beef: 100 },
@@ -508,11 +513,12 @@ export function minceN(beef, fat) {
   return [Math.round(9 * fat + 4 * p), r1(p), 0, fat];
 }
 // Näring per 100 g ur Livsmedelsverkets poster vid en fetthalt.
+// Näring per 100 g vid en fetthalt på förpackningen: mellan två poster linjärt, utanför fettjustering från närmaste.
 export function curveN(pts, fat) {
   const i = pts.findIndex((x) => x[1] >= fat);
-  if (i === 0 || i < 0) { const b = pts[i === 0 ? 0 : pts.length - 1]; return [Math.round(b[2] + (fat - b[1]) * 9), b[3], b[4], r1(fat)]; }
+  if (i === 0 || i < 0) { const b = pts[i === 0 ? 0 : pts.length - 1], dx = fat - b[1]; return [Math.round(b[2] + dx * 9), b[3], b[4], r1(Math.max(0, b[5] + dx))]; }
   const a = pts[i - 1], b = pts[i], k = (fat - a[1]) / (b[1] - a[1]), iv = (j) => a[j] + (b[j] - a[j]) * k;
-  return [Math.round(iv(2)), r1(iv(3)), r1(iv(4)), r1(fat)];
+  return [Math.round(iv(2)), r1(iv(3)), r1(iv(4)), r1(iv(5))];
 }
 const MIX_RE = /^b:mix-(\d{1,3})-(\d{1,2})$/, FAT_RE = /^b:fat-([a-z]{2})-(\d{1,2}(?:\.\d)?)$/;
 const fatTxt = (f) => String(f).replace('.', ',');
