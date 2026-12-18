@@ -151,7 +151,7 @@ export function viewSettings() {
     el('div', { class: 'set-body' }, kids));
   // A group (Vanor, Träning, Kalorier, Allmänt) is itself collapsible; its sections fold inside it.
   const group = (id, title, hint, ...kids) => el('details', { class: 'set-group-wrap', 'data-sec': 'g-' + id, open: setOpen.has('g-' + id) },
-    el('summary', { class: 'set-group' }, el('span', { class: 'set-gtitle', text: title }), el('span', { class: 'set-hint', text: hint })), kids);
+    el('summary', { class: 'set-group' }, el('span', { class: 'set-gtitle', text: title }), el('span', { class: 'set-hint' }, hint.split(' · ').map((x, i) => [i ? '\u00a0· ' : null, el('span', { class: 'hint-seg', text: x })]))), kids);   // 2026-12-18: varje del hålls ihop, raden bryts bara efter ·
   const goalHint = [['workoutGoal', 'Alla'], ['gymGoal', 'Gym'], ['cardioGoal', 'Kond.']].filter(([k]) => s[k]).map(([k, l]) => `${l} ${s[k]}`).join(' · ');
   return [
     profile(),
