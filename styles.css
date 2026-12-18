@@ -594,7 +594,7 @@ main .day-head + * { margin-top: 10px; }
 .day-head { display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 8px; }
 .day-head .stepper { display: contents; }
 .day-head .stepper > .icon:first-child { grid-column: 1; grid-row: 1 / 3; }
-.day-head .stepper > .step-title { grid-column: 2; grid-row: 1; }
+.day-head .stepper > .step-title { grid-column: 2; grid-row: 1; font-size: min(1.125rem, 5vw); text-wrap: balance; }   /* 2026-12-18: stor text – datumet ryms på en rad */
 .day-head .stepper > .icon:last-child { grid-column: 3; grid-row: 1 / 3; }
 .day-head .streak { grid-column: 2; grid-row: 2; }
 /* Griffeltavla v2: läsbart – vanligt typsnitt, kritstil bara i rubriker; fyllda ytor i lager som mörkt läge */
@@ -939,6 +939,8 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; u
 /* 2026-12-11: ikon över etikett i Enligt plan / Fusk / Hoppade över – texten klipps aldrig på smala skärmar. */
 .hab-b { flex-direction: column; gap: 2px; min-height: 56px; padding: 6px 4px; line-height: 1.1; }
 .hab-b small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; letter-spacing: .01em; }
+/* 2026-12-18: stor text (Dynamic Type) – etiketten radbryts hellre än kapas. */
+.hab-b small { white-space: normal; text-wrap: balance; overflow: visible; }
 /* Design v6 (2026-12-16): M3-färgschemat borttaget – neutrala ytor och typsnitt från glass.css, appens gröna accent från :root överst. */
 
 /* Toppen tät (2026-12-12, minimalistiskt): namn och version små, på en rad (storleken i polish.css). */
