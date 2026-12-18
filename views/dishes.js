@@ -1,6 +1,6 @@
 // Mina rätter: editor (in Inställningar) and dish picking (Lägg till → Rätter). Rendering via el() only.
 import { dishTotal, searchDishes } from '../store.js';
-import { S, el, kcal, fmtNum, parseNum } from '../ui.js';
+import { S, el, kcal, fmtNum, parseNum, mealName } from '../ui.js';
 
 export const isBatch = (d) => d.portions > 1;
 export const newDraft = () => ({ id: null, name: '', portions: 4, batch: true, cooked: '', items: [] });
@@ -89,23 +89,36 @@ export function dishQ(p) {
 }
 export const dishUnit = (p) => (p.mode === 'g' ? 'g' : p.mode === 'andel' ? 'av satsen' : 'port.');
 
+// Summan under mängden, som för varor: "1 port. (125 g) · 543 kcal".
+export function dishSum(p) {
+  const d = p.dish, q = dishQ(p);
+  if (!Number.isFinite(q)) return 'Ange mängd';
+  const k = `${kcal(dishTotal(d)[0] * q)} kcal`, port = `${fmtNum(q * d.portions, 1)} port.`;
+  if (p.mode === 'andel') return `${String(p.amount).trim()} av satsen (${port}) · ${k}`;
+  if (p.mode === 'g') return `${fmtNum(parseNum(p.amount), 0)} g (${port}) · ${k}`;
+  return `${fmtNum(parseNum(p.amount), 2)} port.${d.cooked ? ` (${kcal(d.cooked * q)} g)` : ''} · ${k}`;
+}
+export const DISH_QUICK = { port: ['0,5', '1', '1,5', '2'], andel: ['1/2', '1/3', '1/4', '1/5'], g: ['200', '300', '400', '500'] };
+
 export function dishPickCard() {
-  const p = S.add.dpick, d = p.dish, q = dishQ(p), t = dishTotal(d);
+  const p = S.add.dpick, d = p.dish, t = dishTotal(d);
   const modes = [['port', 'Portioner'], ...(isBatch(d) ? [['andel', 'Andel']] : []), ...(d.cooked ? [['g', 'Gram']] : [])];
-  const quick = p.mode === 'port' ? ['0,5', '1', '1,5', '2'] : p.mode === 'andel' ? ['1/2', '1/3', '1/4', '1/5'] : [];
+  const quick = DISH_QUICK[p.mode] || [];
+  const info = [isBatch(d) ? `${d.portions} portioner` : null, d.cooked ? `${kcal(d.cooked)} g färdig` : null, `${kcal(t[0] / d.portions)} kcal/port.`].filter(Boolean).join(' · ');
   return el('section', { class: 'card pick' },
     el('h2', { text: d.name }),
-    el('p', { class: 'muted small', text: isBatch(d) ? `Hel sats, ${d.portions} portioner${d.cooked ? `, färdig vikt ${kcal(d.cooked)} g` : ''}` : 'Per portion' }),
-    modes.length > 1 ? el('div', { class: 'segs', role: 'group', 'aria-label': 'Ange som' }, modes.map(([m, l]) =>
+    el('p', { class: 'muted small pick-info', text: info }),
+    modes.length > 1 ? el('div', { class: 'segs' + (modes.length === 3 ? ' segs3' : ''), role: 'group', 'aria-label': 'Ange som' }, modes.map(([m, l]) =>
       el('button', { class: 'seg' + (p.mode === m ? ' on' : ''), 'data-act': 'dmode', 'data-val': m, 'aria-pressed': p.mode === m ? 'true' : 'false', text: l }))) : null,
     el('div', { class: 'pick-row' },
       el('input', { type: 'text', inputmode: p.mode === 'andel' ? 'text' : 'decimal', id: 'amount', value: p.amount, 'aria-label': 'Mängd', autocomplete: 'off' }),
-      el('span', { text: dishUnit(p) })),
-    quick.length ? el('div', { class: 'chips' }, quick.map((v) => el('button', { class: 'chip' + (p.amount === v ? ' on' : ''), 'data-act': 'dquick', 'data-val': v, text: v }))) : null,
-    el('p', { class: 'pick-sum', id: 'pick-sum', text: Number.isFinite(q) ? `${kcal(t[0] * q)} kcal` : 'Ange mängd' }),
+      el('span', { class: 'pick-unit', text: dishUnit(p) })),
+    quick.length ? el('div', { class: 'chips', role: 'group', 'aria-label': 'Snabbval' }, quick.map((v) => el('button', { class: 'chip' + (p.amount === v ? ' on' : ''), 'data-act': 'dquick', 'data-val': v, 'aria-pressed': p.amount === v ? 'true' : 'false', text: v + (p.mode === 'g' ? ' g' : '') }))) : null,
+    el('p', { class: 'pick-sum', id: 'pick-sum', text: dishSum(p) }),
     p.last ? el('p', { class: 'muted small', text: `Senast: ${p.last}` }) : null,
     el('div', { class: 'row-actions' },
       el('button', { class: 'link', 'data-act': 'unpick', text: 'Tillbaka' }),
-      el('button', { class: 'weigh-save', 'data-act': 'daddsave', text: 'Lägg till' })),
+      el('button', { class: 'weigh-save', 'data-act': 'daddsave', text: `Lägg till i ${mealName(S.add.meal)}` })),
     el('p', { class: 'import-error small', id: 'add-error', role: 'alert' }));
 }
+

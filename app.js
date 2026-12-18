@@ -11,7 +11,7 @@ import { viewTrend } from './views/trend.js';
 import { viewHistory } from './views/history.js';
 import { viewSettings, wstartOptions } from './views/settings.js';
 import { PLAN_MAX } from './habit-store.js';
-import { newDraft, draftFrom, dishQ, dishUnit, dishShopText } from './views/dishes.js';
+import { newDraft, draftFrom, dishQ, dishUnit, dishShopText, dishSum } from './views/dishes.js';
 import { initData, saveBackup, maybeAskBackup, readBackup, openImport, rememberPassword, copyPassword, ownPassword, exportCsv } from './views/data.js';
 
 document.getElementById('version').textContent = 'v' + self.APP_VERSION;
@@ -247,7 +247,7 @@ function openDishPick(d) {
 }
 function pickSumText() {
   const a = S.add;
-  if (a.dpick) { const q = dishQ(a.dpick); return Number.isFinite(q) ? `${kcal(dishTotal(a.dpick.dish)[0] * q)} kcal` : 'Ange mängd'; }
+  if (a.dpick) return dishSum(a.dpick);
   return pickSum(a.pick);
 }
 
@@ -776,6 +776,9 @@ app.addEventListener('input', (ev) => {
   if (t.id === 'amount' && (S.add?.pick || S.add?.dpick)) {
     (S.add.pick || S.add.dpick).amount = t.value;
     document.getElementById('pick-sum').textContent = pickSumText();
+    if (S.add.dpick) for (const c of app.querySelectorAll('.pick .chip[data-act="dquick"]')) {   // snabbvalet lyser bara när det stämmer med det inskrivna
+      const lit = c.dataset.val === t.value.trim(); c.classList.toggle('on', lit); c.setAttribute('aria-pressed', String(lit));
+    }
   }
   if (t.dataset.act === 'dname' && S.dish) S.dish.name = t.value;
   if ((t.dataset.act === 'mixbeef' || t.dataset.act === 'mixfat') && S.add?.pick?.mix) {   // färsreglagen: bara texterna, inte hela vyn

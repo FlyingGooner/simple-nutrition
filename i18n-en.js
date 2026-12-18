@@ -162,7 +162,7 @@ I18N.add({
   'Lägg till': 'Add',
   'Inget av det du redan har här tas bort. Du kan ångra direkt efteråt.': 'Nothing you already have here is removed. You can undo right afterwards.',
   'Ändra rätt': 'Edit dish', 'Ny rätt': 'New dish', 'T.ex. Köttfärssås': 'E.g. Bolognese', 'Namn': 'Name',
-  'Receptet gäller': 'The recipe is for', 'Per portion': 'Per portion', 'Hel sats': 'Whole batch', 'Portioner': 'Portions', 'portioner': 'portions', 'port.': 'port.',
+  'Receptet gäller': 'The recipe is for', 'Per portion': 'Per portion', 'Hel sats': 'Whole batch', 'Portioner': 'Portions', 'Andel': 'Share', 'Gram': 'Grams', 'portioner': 'portions', 'port.': 'port.',
   'Färdig vikt, g (valfritt)': 'Cooked weight, g (optional)', 'Färdig vikt i gram': 'Cooked weight in grams',
   'Ingredienser (råvikt)': 'Ingredients (raw weight)', 'Inga ingredienser ännu.': 'No ingredients yet.', '+ Lägg till ingrediens': '+ Add ingredient',
   'Så räknar du': 'How to count',
@@ -377,6 +377,8 @@ I18N.add({
   [/^Fetthalt ([\d,]+) %$/, (g) => `Fat content ${g[1].replace(',', '.')} %`],
   [/^Per 100 g: (.+) kcal · (.+) g protein · (.+) g kolh\. · (.+) g fett$/, 'Per 100 g: $1 kcal · $2 g protein · $3 g carbs · $4 g fat'],
   [/^Lägg till i (.+)$/, 'Add to $1'],
+  [/^(?:(\d+) portioner · )?(?:(.+) g färdig · )?(.+) kcal\/port\.$/, (g) => [g[1] && `${g[1]} portions`, g[2] && `${g[2]} g cooked`, `${g[3]} kcal/port.`].filter(Boolean).join(' · ')],   // 2026-12-18 rätt-kortet
+  [/^(.+) av satsen \((.+) port\.\) · (.+) kcal$/, '$1 of the batch ($2 port.) · $3 kcal'],
   [/^Lägg till mat i (.+)$/, 'Add food to $1'],
   [/^Spara (.+) som rätt$/, 'Save $1 as a dish'],
   [/^Namn \(valfritt\), t\.ex\. Lax med ris$/, 'Name (optional), e.g. Salmon with rice'],
