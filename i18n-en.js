@@ -378,6 +378,7 @@ I18N.add({
   [/^Fetthalt ([\d,]+) %$/, (g) => `Fat content ${g[1].replace(',', '.')} %`],
   [/^Per 100 g: (.+) kcal · (.+) g protein · (.+) g kolh\. · (.+) g fett$/, 'Per 100 g: $1 kcal · $2 g protein · $3 g carbs · $4 g fat'],
   [/^Lägg till i (.+)$/, 'Add to $1'],
+  [/^(\d+(?:[,.]\d+)?) ([^\d()]+?) \(([\d\s ,.]+ (?:g|oz))\)$/, (g, tr) => `${g[1]} ${tr(g[2])} (${g[3]})`],   // 2026-12-18: valkortets summa, t.ex. 1 st (55 g) → 1 pc (55 g)
   [/^(?:(\d+) portioner · )?(?:(.+) g färdig · )?(.+) kcal\/port\.$/, (g) => [g[1] && `${g[1]} portions`, g[2] && `${g[2]} g cooked`, `${g[3]} kcal/port.`].filter(Boolean).join(' · ')],   // 2026-12-18 rätt-kortet
   [/^(.+) av satsen \((.+) port\.\) · (.+) kcal$/, '$1 of the batch ($2 port.) · $3 kcal'],
   [/^Lägg till mat i (.+)$/, 'Add food to $1'],
