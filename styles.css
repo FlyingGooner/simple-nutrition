@@ -339,7 +339,7 @@ main .meals > .card + .card { margin-top: 0; }
   background: var(--surface-container-high); font-size: .9375rem; color: var(--fg); width: 100%; }
 .own-form #f-name { grid-column: 1 / -1; }
 .own-form #f-unit, .own-form #f-ug { grid-column: span 2; }
-.small-link { font-size: .8125rem; padding: 0 4px; min-height: 36px; margin-top: 4px; }
+.small-link { font-size: .8125rem; padding: 0 4px; min-height: 44px; margin-top: 0; }   /* 2026-12-18: 44 px tryckyta (HIG) */
 .pick .pick-row + .pick-row { margin-top: 8px; }
 .pick .pick-row #alias-word { width: auto; flex: 1; font-size: 1rem; }
 .over { background: var(--outline); }
@@ -944,3 +944,8 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; u
 /* Toppen tät (2026-12-12, minimalistiskt): namn och version små, på en rad (storleken i polish.css). */
 .topbar { padding-top: 6px; padding-bottom: 2px; }
 
+/* 2026-12-18: Krävs/Valfri-knappen i listan ser kompakt ut men tar emot tryck på 44 px (HIG) */
+.edit-list .chip.sm { position: relative; }
+.edit-list .chip.sm::after { content: ''; position: absolute; inset: -6px -2px; }
+/* 2026-12-18: Så räknas det – 44 px tryckyta (HIG) med samma luft runtom */
+.en-how summary { padding-block: 12px; margin-top: -4px; margin-bottom: -12px; }
